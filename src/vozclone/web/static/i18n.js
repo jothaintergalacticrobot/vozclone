@@ -5,7 +5,7 @@
 (() => {
 const EN = {
 // ---- navigation and headings
-'Eco — Estudio de voz local': 'Eco — Local voice studio',
+'vozclone — Estudio de voz local': 'vozclone — Local voice studio',
 'ESTUDIO DE VOZ': 'VOICE STUDIO', 'ESPACIO DE TRABAJO': 'WORKSPACE', 'Mi espacio': 'My space',
 'Estudio de texto': 'Text studio', 'Texto a voz': 'Text to speech', 'Voz a voz': 'Voice to voice',
 'Mis voces': 'My voices', 'Preparar voz': 'Prepare voice', 'Proyectos': 'Projects',
@@ -299,7 +299,7 @@ function walk(root) {
 function apply() {
   if (observer) observer.disconnect();
   document.documentElement.lang = lang;
-  document.title = tr('Eco — Estudio de voz local');
+  document.title = tr('vozclone — Estudio de voz local');
   walk(document.body);
   document.querySelectorAll('[data-lang]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); b.classList.toggle('on', b.dataset.lang === lang); });
   const sel = document.getElementById('lang-select'); if (sel) sel.value = lang;
