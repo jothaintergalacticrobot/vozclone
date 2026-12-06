@@ -82,7 +82,7 @@ input[type=range]{accent-color:#edb866}.range-ends{color:#a1a7b6}.switch{backgro
 </defs></svg>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-<div class="logo"><span class="mark"><i style="height:12px"></i><i style="height:25px"></i><i style="height:34px"></i><i style="height:19px"></i><i style="height:10px"></i></span><div>eco<div class="tagline">ESTUDIO DE VOZ</div></div></div>
+<div class="logo"><span class="mark"><i style="height:12px"></i><i style="height:25px"></i><i style="height:34px"></i><i style="height:19px"></i><i style="height:10px"></i></span><div>vozclone<div class="tagline">ESTUDIO DE VOZ</div></div></div>
 <div class="nav-label">ESPACIO DE TRABAJO</div>
 <nav class="nav" aria-label="Navegación principal">
 <button class="active" data-page="voices"><svg><use href="#icon-mic"/></svg>Mis voces<span class="badge" id="voice-count">0</span></button>
@@ -98,7 +98,7 @@ input[type=range]{accent-color:#edb866}.range-ends{color:#a1a7b6}.switch{backgro
 </nav>
 <div class="side-bottom"><div class="hardware"><div class="hw-title"><svg style="width:15px;height:15px;color:#a1a7b6"><use href="#icon-cpu"/></svg>Este ordenador <span class="demo" style="font-size:9px;margin-left:auto">CPU</span></div><small id="hw-text" style="font-size:10px;display:block;margin-top:10px">Detectando…</small></div><div class="profile"><div class="avatar">TU</div><div style="font-size:12px">Mi espacio<small style="display:block;font-size:10px">Personal · Local</small></div><button class="iconbutton" aria-label="Ayuda" onclick="help()" style="margin-left:auto"><svg><use href="#icon-help"/></svg></button></div></div>
 </aside>
-<main class="main"><div class="nonprofit" role="note" style="background:#2a2417;color:#edb866;border-bottom:1px solid #4a3a1d;padding:6px 14px;font-size:12px;text-align:center">Herramienta sin ánimo de lucro, creada solo para aprender sobre el tema. Aún en desarrollo, pero en principio es una beta funcional.</div><header class="topbar"><div class="crumb"><button class="iconbutton mobile-menu" aria-label="Abrir menú" onclick="document.querySelector('#sidebar').classList.toggle('open')"><svg><use href="#icon-more"/></svg></button><span>Mi espacio</span><span>/</span><b id="breadcrumb">Mis voces</b></div><div class="topright"><div class="segment" id="lang-seg" role="group" aria-label="Language / Idioma" style="margin-right:10px"><button data-lang="es" onclick="setLang('es')" aria-pressed="false">ES</button><button data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button></div><span class="demo">SOLO EN ESTE ORDENADOR</span><button class="iconbutton" aria-label="Ayuda del estudio" onclick="help()"><svg><use href="#icon-help"/></svg></button><div class="avatar" style="width:29px;height:29px;font-size:10px">TU</div></div></header>
+<main class="main"><div class="nonprofit" role="note" style="background:#2a2417;color:#edb866;border-bottom:1px solid #4a3a1d;padding:6px 14px;font-size:12px;text-align:center">Herramienta sin ánimo de lucro, creada solo para aprender sobre el tema. Aún en desarrollo, pero en principio es una beta funcional.</div><header class="topbar"><div class="crumb"><button class="iconbutton mobile-menu" aria-label="Abrir menú" onclick="document.querySelector('#sidebar').classList.toggle('open')"><svg><use href="#icon-more"/></svg></button><span>Mi espacio</span><span>/</span><b id="breadcrumb">Mis voces</b></div><div class="topright"><div class="segment" id="lang-seg" role="group" aria-label="Language / Idioma / Llengua" style="margin-right:10px"><button data-lang="es" onclick="setLang('es')" aria-pressed="false">ES</button><button data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button><button data-lang="ca" onclick="setLang('ca')" aria-pressed="false">CA</button></div><span class="demo">SOLO EN ESTE ORDENADOR</span><button class="iconbutton" aria-label="Ayuda del estudio" onclick="help()"><svg><use href="#icon-help"/></svg></button><div class="avatar" style="width:29px;height:29px;font-size:10px">TU</div></div></header>
 <div class="workspace">
 
 <section id="studio" class="page hidden">
@@ -113,7 +113,7 @@ input[type=range]{accent-color:#edb866}.range-ends{color:#a1a7b6}.switch{backgro
 <div class="generation"><div><div class="estimate"><svg style="width:14px;height:14px;margin-right:4px"><use href="#icon-clock"/></svg><strong id="job-label">Listo para generar</strong></div><p style="font-size:10px;color:#a1a7b6;margin-top:5px" id="job-detail">El audio se genera en este ordenador. La primera vez tarda más: descarga y carga el modelo.</p><div class="progress hidden" id="progress"><span></span></div></div><div class="actions"><a class="btn hidden" id="download" href="#" download>Descargar WAV</a><button class="btn hidden" id="cancel" onclick="cancelJob()">Cancelar</button><button class="btn primary" id="generate" onclick="generate()"><svg><use href="#icon-spark"/></svg>Generar audio</button></div></div>
 <div class="page-note"><svg><use href="#icon-lock"/></svg>El guion se guarda en este navegador. El audio se genera aquí y no se envía a ningún servidor.</div>
 </div>
-<aside class="card settings-card"><div class="settings"><div class="section-title">VOZ</div><div class="segment" id="gender-seg" role="group" aria-label="Tipo de voz" style="margin-bottom:12px"><button id="g-f" onclick="setGender('f')">Voz de mujer</button><button id="g-m" onclick="setGender('m')">Voz de hombre</button></div><div class="voice-select"><div class="avatar" id="voice-avatar">?</div><div style="flex:1;min-width:0"><select id="voice" aria-label="Voz del guion" onchange="selectVoice(this.value)"></select><small style="font-size:10px" id="voice-hint"></small></div><svg class="chevron"><use href="#icon-chevron"/></svg></div><div class="field"><label for="language">Idioma</label><div class="select-wrap"><select id="language" class="control"><option value="es-ES">Castellano · España</option><option value="ca-ES" disabled>Català · Próximamente (fase 2)</option></select><svg><use href="#icon-chevron"/></svg></div></div>
+<aside class="card settings-card"><div class="settings"><div class="section-title">VOZ</div><div class="segment" id="gender-seg" role="group" aria-label="Tipo de voz" style="margin-bottom:12px"><button id="g-f" onclick="setGender('f')">Voz de mujer</button><button id="g-m" onclick="setGender('m')">Voz de hombre</button></div><div class="voice-select"><div class="avatar" id="voice-avatar">?</div><div style="flex:1;min-width:0"><select id="voice" aria-label="Voz del guion" onchange="selectVoice(this.value)"></select><small style="font-size:10px" id="voice-hint"></small></div><svg class="chevron"><use href="#icon-chevron"/></svg></div><div class="field"><label for="language">Idioma</label><div class="select-wrap"><select id="language" class="control" onchange="setVoiceLanguage(this.value)"><option value="es-ES">Castellano · España</option><option value="ca-ES">Català</option></select><svg><use href="#icon-chevron"/></svg></div></div>
 <div class="splitline"></div><div class="section-title">GENERACIÓN</div><div class="field"><label>Perfil de calidad</label><div class="segment"><button id="fast" onclick="setQuality('fast')">Rápido</button><button id="quality" onclick="setQuality('quality')">Calidad</button></div><div class="hint">Rápido usa el modelo pequeño: va unas 3 veces más deprisa, pero puede sonar menos peninsular. Calidad usa el ajuste de castellano.</div></div><div class="field"><label for="seed">Toma (semilla)</label><div style="display:flex;gap:8px"><input id="seed" class="text-input" type="number" min="0" max="2147483647" oninput="state.seed=Number(this.value)||0;store()"><button class="btn" onclick="newTake()" title="Otra toma de la misma frase">Otra toma</button></div><div class="hint">La misma semilla repite la misma toma. Cambiarla da una entonación distinta.</div></div><div class="field"><label for="speed">Velocidad <span id="speed-value">1.0×</span></label><input id="speed" type="range" min="0.6" max="1.5" step="0.1" value="1" disabled><div class="hint">Desactivado: Pocket TTS no permite cambiar la velocidad sin alterar la voz.</div></div><div class="field"><label for="style">Estilo</label><div class="select-wrap"><select id="style" class="control" disabled><option>Natural</option></select><svg><use href="#icon-chevron"/></svg></div><div class="hint">Desactivado: el estilo lo marca la voz de referencia.</div></div><div class="splitline"></div><div class="section-title">POSPRODUCCIÓN</div><div class="field"><label for="loudness">Sonoridad objetivo</label><div class="select-wrap"><select id="loudness" class="control" onchange="state.loudness=this.value;store()"><option value="">Sin normalizar</option><option value="web">Web · −16 LUFS</option><option value="redes">Redes · −14 LUFS</option><option value="emision">Emisión · −23 LUFS</option></select><svg><use href="#icon-chevron"/></svg></div></div><div class="toggle-row">De-esser<button class="switch" id="sw-deesser" role="switch" aria-checked="false" aria-label="De-esser" onclick="toggleSwitch('deesser',this)"></button></div><div class="toggle-row">Limitador<button class="switch" id="sw-limiter" role="switch" aria-checked="false" aria-label="Limitador" onclick="toggleSwitch('limiter',this)"></button></div></div><div class="settings-footer"><svg><use href="#icon-cpu"/></svg><span id="engine-status">Motor: sin cargar</span></div></aside></div>
 </section>
 
@@ -175,7 +175,7 @@ const postJSON=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'app
 /* ---------- estado ---------- */
 const STORE='vozclone-v1';
 const initial={title:'Proyecto sin título',blocks:['Hola, esta es una prueba de referencia.'],
-  voice:'',gender:'f',quality:'fast',seed:1234,words:[],projects:[],projectId:null,loudness:'',deesser:false,limiter:true};
+  voice:'',gender:'f',language:'es-ES',quality:'fast',seed:1234,words:[],projects:[],projectId:null,loudness:'',deesser:false,limiter:true};
 let state;try{state={...initial,...JSON.parse(localStorage.getItem(STORE)||'null')}}catch{state=structuredClone(initial)}
 let voices=[],status=null,activeBlock=0,currentJob=null,lastFocus=null,ingest=[],vcClip=null,resultFile=null,vcBusy=false;
 
@@ -214,12 +214,16 @@ async function refreshVoices(){
 }
 const voiceById=id=>voices.find(v=>v.id===id);
 function renderVoiceSelect(){
-  const list=voices.filter(v=>v.gender===state.gender);
+  const list=voices.filter(v=>v.gender===state.gender&&voiceLanguage(v)===state.language);
+  $('#language').value=state.language;
   if(!list.some(v=>v.id===state.voice&&v.usable)){const first=list.find(v=>v.usable);state.voice=first?first.id:''}
   $('#voice').innerHTML=list.map(v=>`<option value="${esc(v.id)}" ${v.usable?'':'disabled'}>${esc(v.name)}${v.usable?'':' · '+esc(v.state)}</option>`).join('')||'<option value="">Sin voces de este tipo</option>';
   $('#voice').value=state.voice;
   const v=voiceById(state.voice);
   $('#voice-avatar').textContent=v?v.name[0]:'?';
+  // Las voces fijas del catálogo catalán no usan el perfil rápido/calidad de Pocket TTS.
+  const fixedVoice=!!v&&v.engine==='matxa';
+  for(const id of ['fast','quality']){const b=$('#'+id);b.disabled=fixedVoice;b.title=fixedVoice?'La voz catalana no usa este perfil.':''}
   $('#voice-hint').textContent=v?v.reason:'No hay ninguna voz utilizable de este tipo. Crea una en «Preparar voz».';
   $('#g-f').classList.toggle('on',state.gender==='f');$('#g-m').classList.toggle('on',state.gender==='m');
   const usable=voices.filter(x=>x.usable),target=$('#target-voice'),keep=target.value;
@@ -228,6 +232,14 @@ function renderVoiceSelect(){
   renderBlocks();
 }
 function setGender(g){state.gender=g;store();renderVoiceSelect()}
+const voiceLanguage=v=>v.language&&v.language.startsWith('Català')?'ca-ES':'es-ES';
+const SAMPLE_TEXT={'es-ES':'Hola, esta es una prueba de referencia.','ca-ES':'Hola, aquesta és una prova de referència.'};
+function setVoiceLanguage(code){
+  const old=state.language;state.language=code;
+  // Si el guion es todavía el texto de ejemplo, se cambia al ejemplo del idioma elegido.
+  if(state.blocks.length===1&&state.blocks[0]===SAMPLE_TEXT[old]){state.blocks=[SAMPLE_TEXT[code]];renderBlocks()}
+  store();renderVoiceSelect();
+}
 function selectVoice(id){state.voice=id;store();renderVoiceSelect()}
 
 function pill(v){const cls={libre:'ok',registrado:'ok',pendiente:'warn',caducado:'bad',revocado:'bad'}[v.state];return `<span class="pill pill-${cls}">${esc(v.state[0].toUpperCase()+v.state.slice(1))}</span>`}
@@ -242,7 +254,7 @@ function renderVoices(){
       !v.builtin?`<button class="iconbutton" aria-label="Eliminar voz ${esc(v.name)}" onclick="deleteVoice('${esc(v.id)}')">${icon('trash')}</button>`:''].join('');
     return `<div class="card voicecard"><div class="avatar">${esc(v.name[0])}</div><h3>${esc(v.name)}</h3><small>${v.gender==='m'?'Voz de hombre':'Voz de mujer'} · ${esc(v.language)}</small><p>${esc(v.note)}<br><span style="font-size:12px">${detail}</span></p>${pill(v)}<p style="font-size:12px;margin:10px 0">${esc(v.reason)}</p>${v.usable?`<audio controls preload="none" style="width:100%;margin-bottom:12px" src="/api/voices/${esc(v.id)}/reference"></audio>`:''}<div class="actions" style="flex-wrap:wrap">${actions}</div></div>`}).join('')||'<div class="empty">Todavía no hay voces.</div>';
 }
-function useVoice(id){const v=voiceById(id);state.gender=v.gender;state.voice=id;store();renderVoiceSelect();showPage('studio')}
+function useVoice(id){const v=voiceById(id);state.gender=v.gender;state.language=voiceLanguage(v);state.voice=id;store();renderVoiceSelect();showPage('studio')}
 async function revokeVoice(id){if(!confirm('¿Revocar el consentimiento? La voz dejará de poder usarse.'))return;try{await postJSON(`/api/voices/${id}/revoke`,{});await refreshVoices();toast('Consentimiento revocado.')}catch(e){toast(e.message)}}
 async function deleteVoice(id){const v=voiceById(id);if(!confirm(`¿Eliminar «${v.name}»? Se borran su referencia y su registro de consentimiento.`))return;try{await api('/api/voices/'+id,{method:'DELETE'});await refreshVoices();toast('Voz eliminada.')}catch(e){toast(e.message)}}
 
@@ -320,7 +332,7 @@ async function submitConsent(e,id){
 /* ---------- editor de guion ---------- */
 function renderBlocks(){
   const v=voiceById(state.voice),name=v?v.name:'Sin voz';
-  $('#blocks').innerHTML=state.blocks.map((text,i)=>`<article class="block ${i===activeBlock?'focus':''}"><div class="block-top"><div class="voicechip"><span class="tinyavatar">${esc(name[0])}</span>${esc(name)}<span class="lang">ES</span></div><button class="iconbutton" style="padding:0" aria-label="Eliminar bloque ${i+1}" onclick="removeBlock(${i})">${icon('trash')}</button></div><textarea aria-label="Texto del bloque ${i+1}" onfocus="focusBlock(${i})" oninput="updateBlock(${i},this.value)">${esc(text)}</textarea><div class="block-bottom"><span>${String(i+1).padStart(2,'0')} <span style="margin:0 5px;color:#a1a7b6">/</span><span id="count-${i}">${text.length} caracteres</span></span></div></article>`).join('');
+  $('#blocks').innerHTML=state.blocks.map((text,i)=>`<article class="block ${i===activeBlock?'focus':''}"><div class="block-top"><div class="voicechip"><span class="tinyavatar">${esc(name[0])}</span>${esc(name)}<span class="lang">${voiceLanguage(voiceById(state.voice)||{})==='ca-ES'?'CA':'ES'}</span></div><button class="iconbutton" style="padding:0" aria-label="Eliminar bloque ${i+1}" onclick="removeBlock(${i})">${icon('trash')}</button></div><textarea aria-label="Texto del bloque ${i+1}" onfocus="focusBlock(${i})" oninput="updateBlock(${i},this.value)">${esc(text)}</textarea><div class="block-bottom"><span>${String(i+1).padStart(2,'0')} <span style="margin:0 5px;color:#a1a7b6">/</span><span id="count-${i}">${text.length} caracteres</span></span></div></article>`).join('');
   updateStats();
 }
 function focusBlock(i){activeBlock=i;$$('.block').forEach((e,n)=>e.classList.toggle('focus',n===i))}
@@ -430,7 +442,7 @@ async function transcribeVc(){
   if(!vcClip||vcBusy)return;vcBusy=true;$('#btn-transcribe').disabled=true;
   const bar=$('#vc-progress');bar.classList.remove('hidden');
   try{
-    const job=await postJSON('/api/jobs/transcribe',{clip_ids:[vcClip.id]});
+    const job=await postJSON('/api/jobs/transcribe',{clip_ids:[vcClip.id],language:voiceLanguage(voiceById($('#target-voice').value)||{})==='ca-ES'?'ca':'es'});
     const done=await pollJob(job.id,j=>{$('#vc-status').textContent=j.state==='en cola'?'En cola…':'Transcribiendo… la primera vez tarda por la carga del modelo.';bar.querySelector('span').style.width=(j.progress*100)+'%'});
     if(done.state!=='terminado')throw new Error(done.error||'La transcripción no terminó.');
     $('#vc-text').value=done.result.texts[vcClip.id]||'';$('#vc-text-wrap').classList.remove('hidden');
@@ -576,7 +588,7 @@ async function renderSettings(){
     ${row('En memoria ahora',(l.tts||l.stt)?[l.tts?'síntesis ('+esc(l.tts)+')':'',l.stt?'transcripción':''].filter(Boolean).join(' y '):'Ninguno')}
     <div style="margin-top:14px"><button class="btn" onclick="unloadEngines()">Liberar memoria</button></div>
     <h2 style="margin-top:28px">Almacenamiento</h2>${row('Audios generados',esc(s.outputs))}${row('Voces y consentimientos',esc(s.voices))}${row('Guiones, proyectos y diccionario','En este navegador')}
-    <h2 style="margin-top:28px">Producto</h2>${row('Versión',esc(s.version))}${row('Exportación de audio','WAV mono, 48 kHz, 24 bits (única salida de audio)')}${row('Entrenamiento · niveles 1 y 2','Requiere GPU · No disponible')}${row('Catalán','Previsto para la fase 2')}
+    <h2 style="margin-top:28px">Producto</h2>${row('Versión',esc(s.version))}${row('Exportación de audio','WAV mono, 48 kHz, 24 bits (única salida de audio)')}${row('Entrenamiento · niveles 1 y 2','Requiere GPU · No disponible')}${row('Catalán','Voz incluida (Matxa v2)')}
     <div class="alert">La interfaz solo escucha en 127.0.0.1: no es accesible desde otros equipos de la red.</div>`;
   }catch(e){card.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }

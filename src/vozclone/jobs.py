@@ -187,6 +187,26 @@ class JobQueue:
             self.persistence_error = str(error)
             return False
 
+    def purge_voice(self, voice_id: str) -> list[str]:
+        """Quita del historial los trabajos terminados de una voz y devuelve los audios que generaron."""
+        files: list[str] = []
+        with self._lock:
+            kept = []
+            for entry in self._history:
+                if (entry.get("meta") or {}).get("voice_id") == voice_id and entry.get("state") in TERMINAL:
+                    if (entry.get("result") or {}).get("file"):
+                        files.append(entry["result"]["file"])
+                else:
+                    kept.append(entry)
+            self._history = kept
+            for job_id, job in list(self._jobs.items()):
+                if job.meta.get("voice_id") == voice_id and job.state in TERMINAL:
+                    if (job.result or {}).get("file"):
+                        files.append(job.result["file"])
+                    del self._jobs[job_id]
+            self._persist()
+        return list(dict.fromkeys(files))
+
     def cancel_voice(self, voice_id: str) -> None:
         with self._lock:
             for job in self._jobs.values():

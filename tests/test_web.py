@@ -117,8 +117,13 @@ def test_flujo_completo_con_consentimiento(env):
     audio = client.get(f"/api/outputs/{done['result']['file']}")
     assert audio.status_code == 200 and audio.content[:4] == b"RIFF"
     assert client.get("/api/history").json()[0]["id"] == job["id"]
+    # Terminado: los fragmentos intermedios ya no hacen falta.
+    assert not (services.outputs / "_partials" / job["id"]).exists()
 
     client.post(f"/api/voices/{voice['id']}/revoke")
+    # Revocar borra también el audio ya generado con esa voz y su rastro en el historial.
+    assert client.get(f"/api/outputs/{done['result']['file']}").status_code == 404
+    assert all(entry["id"] != job["id"] for entry in client.get("/api/history").json())
     assert client.post("/api/jobs/tts", json={"blocks": ["Hola"], "voice": voice["id"]}).status_code == 403
 
 
@@ -181,3 +186,15 @@ def test_interface_language_selector_and_nonprofit_notice(env):
     script = client.get("/i18n.js")
     assert script.status_code == 200 and "javascript" in script.headers["content-type"]
     assert "A non-profit tool" in script.text
+
+
+def test_favicon_does_not_404_and_transcription_accepts_catalan(env):
+    client, services, stt = env
+    assert client.get("/favicon.ico").status_code == 204
+    clip = client.post("/api/clips", files={"file": ("a.wav", wav(), "audio/wav")}).json()
+    heard = []
+    stt.said = "Bon dia"
+    stt.transcribe = lambda audio, *, language="es", check=None: heard.append(language) or "Bon dia"
+    job = client.post("/api/jobs/transcribe", json={"clip_ids": [clip["id"]], "language": "ca"}).json()
+    assert wait_job(client, job["id"])["state"] == "terminado" and heard and set(heard) == {"ca"}
+    assert client.post("/api/jobs/transcribe", json={"clip_ids": [clip["id"]], "language": "fr"}).status_code == 422

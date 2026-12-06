@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: GPL-3.0-only
+import numpy as np
+import pytest
+
+from vozclone.engines import matxa
+from vozclone.engines.matxa import MatxaEngine, SYMBOLS, text_to_ids
+
+
+def test_vocabulary_matches_model_size():
+    # Tabla idéntica a la del modelo: 199 posiciones, con el apóstrofo repetido dentro de la lista IPA.
+    # No se deduplica: los identificadores dependen de la posición.
+    assert SYMBOLS[0] == "_" and len(SYMBOLS) == 199 and len(set(SYMBOLS)) == 198
+    assert SYMBOLS.index(" ") == 1 + matxa._PUNCTUATION.index(" ")
+
+
+def test_ids_have_blank_between_symbols_and_lowercase():
+    ids = text_to_ids("  Bon   DIA ")
+    assert ids[0] == 0 and ids[1::2] == [SYMBOLS.index(c) for c in "bon dia"] and set(ids[0::2]) == {0}
+
+
+def test_catalan_accents_are_accepted():
+    assert len(text_to_ids("l·l és això, però també òptim")) > 1
+
+
+def test_digits_and_unknown_characters_are_rejected_with_clear_message():
+    with pytest.raises(ValueError, match="números con letras"):
+        text_to_ids("Tinc 3 gats")
+    with pytest.raises(ValueError, match="Carácter no admitido"):
+        text_to_ids("hola @")
+    with pytest.raises(ValueError, match="No hay texto"):
+        text_to_ids("   ")
+
+
+def test_speaker_range_is_validated():
+    engine = MatxaEngine.__new__(MatxaEngine)
+    engine.set_speaker(0)
+    engine.set_speaker(79)
+    for bad in (-1, 80):
+        with pytest.raises(ValueError):
+            engine.set_speaker(bad)
+
+
+def test_real_synthesis_if_weights_are_cached(monkeypatch):
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    try:
+        engine = MatxaEngine()
+    except Exception:  # pesos no descargados en esta máquina
+        pytest.skip("Matxa weights are not cached")
+    audio = engine.synthesize("Bon dia, com estàs?", seed=1)
+    assert audio.sample_rate == 22050 and 1.0 < audio.duration < 8.0
+    assert np.isfinite(audio.samples).all() and 0.02 < np.abs(audio.samples).max() <= 1.0
+
+
+# --- integración con la biblioteca de voces y la interfaz web -------------------------------------
+
+def test_catalan_voice_is_a_free_builtin_without_reference(tmp_path):
+    from vozclone.voices import VoiceLibrary
+
+    library = VoiceLibrary(tmp_path)  # sin carpeta de ejemplos, la voz catalana sigue incluida
+    voice = library.get("catala-50")
+    assert voice.engine == "matxa" and voice.speaker == 50 and voice.language == "Català"
+    assert voice.state[0] == "libre" and voice.usable and "CC BY-SA" in voice.license
+    assert library.reference_for_use("catala-50") == (None, "")
+    with pytest.raises(ValueError):
+        library.delete("catala-50")
+    with library.export_guard("catala-50"):
+        pass
+
+
+def test_web_job_with_catalan_voice_uses_matxa_engine(tmp_path):
+    import time
+    from fastapi.testclient import TestClient
+    from vozclone.audio import AudioBuffer
+    from vozclone.web.app import build_services, create_app
+
+    calls = []
+
+    class FakeMatxa:
+        def set_speaker(self, speaker):
+            calls.append(("speaker", speaker))
+
+        def synthesize(self, text, *, seed, check=None):
+            return AudioBuffer((0.2 * np.sin(np.arange(11_025) / 5)).astype("float32"), 22_050)
+
+    services = build_services(tmp_path / "voices", tmp_path / "salidas", None,
+                              tts_factory=lambda model: (calls.append(("model", model)) or FakeMatxa()))
+    services.engines._idle = 0
+    with TestClient(create_app(services), base_url="http://127.0.0.1:8765") as client:
+        job = client.post("/api/jobs/tts", json={"blocks": ["Bon dia."], "voice": "catala-50", "profile": "quality"}).json()
+        for _ in range(300):
+            data = client.get(f"/api/jobs/{job['id']}").json()
+            if data["state"] in ("terminado", "error", "cancelado"):
+                break
+            time.sleep(0.02)
+        assert data["state"] == "terminado", data
+        assert ("model", "matxa") in calls and ("speaker", 50) in calls
+        assert data["result"]["model"] == "matxa"
+        estimate = client.post("/api/jobs/estimate", json={"blocks": ["Bon dia."], "voice": "catala-50"})
+        assert estimate.status_code == 200
+
+
+# --- cifras en catalán ----------------------------------------------------------------------------
+
+@pytest.mark.parametrize("number, words", [
+    (0, "zero"), (1, "un"), (16, "setze"), (20, "vint"), (21, "vint-i-un"), (29, "vint-i-nou"), (30, "trenta"),
+    (45, "quaranta-cinc"), (100, "cent"), (101, "cent un"), (200, "dos-cents"), (999, "nou-cents noranta-nou"),
+    (1000, "mil"), (2000, "dos mil"), (12_000, "dotze mil"), (1999, "mil nou-cents noranta-nou"),
+    (2026, "dos mil vint-i-sis"), (21_000, "vint-i-un mil"), (1_000_000, "un milió"),
+    (2_500_000, "dos milions cinc-cents mil"), (1_000_000_000, "mil milions"), (3_000_000_001, "tres mil milions un"),
+])
+def test_catalan_cardinals(number, words):
+    from vozclone.text_ca import cardinal
+
+    assert cardinal(number) == words
+
+
+def test_numbers_inside_text_are_normalized():
+    from vozclone.text_ca import normalize_numbers
+
+    assert normalize_numbers("Tinc 3 gats i 12.000 abelles.") == "Tinc tres gats i dotze mil abelles."
+    assert normalize_numbers("Fa 3,5 graus") == "Fa tres coma cinc graus"
+    assert normalize_numbers("Un 25 % més") == "Un vint-i-cinc per cent més"
+    assert normalize_numbers("Val 1 € o 20€.") == "Val un euro o vint euros."
+    assert normalize_numbers("el 0,05") == "el zero coma zero cinc"
+    assert normalize_numbers("Any 2026.") == "Any dos mil vint-i-sis."
+    # Lo que no entiende se deja tal cual para que el motor avise.
+    assert normalize_numbers("el 1r premi i el 5G") == "el 1r premi i el 5G"
+    assert normalize_numbers("1.000.000.000.000") == "1.000.000.000.000"
+
+
+def test_engine_reads_digits_but_still_rejects_what_it_cannot_read():
+    engine = MatxaEngine.__new__(MatxaEngine)
+    engine._speaker = 50
+
+    class Session:
+        def run(self, _, inputs):
+            self.ids = inputs["x"][0].tolist()
+            return None, np.zeros((1, 2205), dtype=np.float32) + 0.1
+
+    import threading
+    engine._session, engine._lock = Session(), threading.Lock()
+    engine.synthesize("Tinc 3 gats.", seed=1)
+    heard = "".join(SYMBOLS[i] for i in engine._session.ids[1::2])
+    assert heard == "tinc tres gats."
+    with pytest.raises(ValueError, match="números con letras"):
+        engine.synthesize("el 1r premi", seed=1)

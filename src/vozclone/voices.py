@@ -63,6 +63,8 @@ class Voice:
     consent: dict | None
     transcript: str
     reference_path: Path
+    engine: str = "pocket"  # «matxa»: voz fija del modelo catalán, sin audio de referencia
+    speaker: int = 0
 
     @property
     def state(self) -> tuple[str, str]:
@@ -93,7 +95,7 @@ class Voice:
         return {
             "id": self.id, "name": self.name, "gender": self.gender, "language": self.language,
             "note": self.note, "builtin": self.builtin, "source": self.source, "license": self.license,
-            "created": self.created, "state": state, "reason": reason, "usable": self.usable,
+            "engine": self.engine, "created": self.created, "state": state, "reason": reason, "usable": self.usable,
             "consent": consent, "reference_seconds": None,
         }
 
@@ -169,11 +171,13 @@ class VoiceLibrary:
 
     # --- lectura -----------------------------------------------------------
     def _builtins(self) -> list[Voice]:
+        voices = [Voice("catala-50", "Català · veu 50", "f", "Català", "Voz incluida del modelo Matxa v2 (voz 50)", True,
+                        "Matxa-TTS v2 (BSC / Aina); entrenado con FestCat y OpenSLR 69",
+                        "GPL-3.0 (modelo) · CC BY-SA 3.0/4.0 (datos)", "2026-12-06", None, "", Path(), "matxa", 50)]
         if not self.examples_dir:
-            return []
+            return voices
         items = [("ejemplo-mujer", "Sharvard · mujer", "f", "sharvard_F.mp3"),
                  ("ejemplo-hombre", "Sharvard · hombre", "m", "sharvard_M.mp3")]
-        voices = []
         for vid, name, gender, filename in items:
             path = self.examples_dir / filename
             if path.is_file():
@@ -326,6 +330,8 @@ class VoiceLibrary:
         voice = self.get(voice_id)
         if not voice.usable:
             raise ConsentError(f"No se puede usar «{voice.name}»: {voice.state[1]}")
+        if voice.engine != "pocket":  # voz fija: no hay audio que preparar
+            return None, ""
         return load_audio(voice.reference_path), voice.transcript
 
     @contextmanager

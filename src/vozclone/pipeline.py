@@ -22,7 +22,17 @@ def text_chunks(text: str, maximum: int = MAX_SEGMENT_CHARS) -> list[str]:
     """Split on whitespace so a single model call cannot grow with an entire script."""
     chunks = []
     while len(text) > maximum:
-        cut = text.rfind(" ", 0, maximum + 1)
+        window = text[:maximum + 1]
+        # Mejor cortar al final de una frase, luego en una coma o similar, y solo si no hay, en un espacio:
+        # cada trozo se sintetiza por separado y no debe terminar con entonación de final a mitad de frase.
+        cut = 0
+        for marks in (".!?…", ";:,"):
+            found = max((i for i, c in enumerate(window) if c in marks and i >= maximum // 3), default=-1)
+            if found >= 0:
+                cut = found + 1
+                break
+        if cut <= 0:
+            cut = window.rfind(" ")
         if cut <= 0:
             cut = maximum
         chunks.append(text[:cut].strip())

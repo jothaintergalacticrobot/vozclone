@@ -12,6 +12,14 @@ Access conditions bind the person downloading: no cloning or impersonation witho
 
 The third-party Castilian fine-tune is described as a pilot. Its approximately 12 hours of single-speaker training data are not published, so their provenance cannot be independently checked.
 
+## Catalan text to speech (fixed voices, no cloning)
+
+| Model | Download | License | Use |
+|---|---|---|---|
+| [BSC-LT/matxa-tts-v2-ca-central-graphemes](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes) (Matxa-TTS v2, ONNX), revision `c4d3016` | 270 MB | GPL-3.0 (model card) | Catalan speech with 80 built-in voices; default voice 50 |
+
+Matxa does **not** clone voices: it speaks with its built-in voices, trained on FestCat (CC BY-SA 3.0) and OpenSLR 69 (CC BY-SA 4.0). It works on graphemes, so it needs no phonemizer. Numbers are read out automatically (integers, thousands with a dot, decimals with a comma, percentages and euros); ordinals such as “1r” or abbreviations such as “5G” must be written out. Voice to voice with a Catalan target voice transcribes the input audio as Catalan. The multi-accent v2 variant is not used: its license is custom and non-commercial. Measured 2026-12-06 on Apple M1/16 GB (not the reference machine): RTF 0.17–0.19 with a warm model, ONNX on CPU. Voice quality was judged by ear by the holder (voice 50 preferred). Cloning a voice into Catalan (kNN-VC on a Matxa recording) was tested and **not adopted**: with a Castilian reference the result sounds like a foreign accent, and with a Catalan reference the direct Matxa voice still sounded better.
+
 ## Transcription (resynthesis workflow)
 
 | Model | Download | License | Use |
@@ -55,6 +63,14 @@ Los pesos no van en el repositorio: se descargan al usarlos. Requieren cuenta de
 Condiciones de uso (obligan a quien descargue los pesos): no clonar ni imitar una voz sin consentimiento explícito y legal, no desinformar ni engañar, no presentar audio generado como grabación auténtica y no crear contenido ilegal o dañino.
 
 El ajuste `castellano` es de un tercero, que lo describe como versión piloto. No publica sus datos de entrenamiento (unas 12 h de un solo hablante), así que su procedencia no se puede comprobar.
+
+## Texto a voz en catalán (voces fijas, sin clonación)
+
+| Modelo | Descarga | Licencia | Uso |
+|---|---|---|---|
+| [BSC-LT/matxa-tts-v2-ca-central-graphemes](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes) (Matxa-TTS v2, ONNX), revisión `c4d3016` | 270 MB | GPL-3.0 (ficha del modelo) | Habla en catalán con 80 voces incluidas; voz predeterminada, la 50 |
+
+Matxa **no clona** voces: habla con las suyas, entrenadas con FestCat (CC BY-SA 3.0) y OpenSLR 69 (CC BY-SA 4.0). Trabaja con letras, así que no necesita fonemizador. Lee los números automáticamente (enteros, miles con punto, decimales con coma, porcentajes y euros); los ordinales como «1r» o siglas como «5G» hay que escribirlos con letras. En voz a voz con una voz de destino catalana, el audio de entrada se transcribe como catalán. No se usa la variante multiacento v2: su licencia es propia y no comercial. Medido el 2026-12-06 en un Apple M1 de 16 GB (no es el equipo de referencia): RTF 0,17–0,19 con el modelo ya cargado, ONNX en CPU. La calidad de las voces la valoró el titular de oído (prefirió la 50). Se probó clonar una voz al catalán (kNN-VC sobre una locución de Matxa) y **no se adopta**: con referencia castellana suena a acento extranjero, y con referencia catalana la voz directa de Matxa seguía sonando mejor.
 
 ## Transcripción (voz a voz)
 

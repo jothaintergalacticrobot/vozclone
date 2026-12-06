@@ -15,7 +15,7 @@ from vozclone.voices import VoiceLibrary, VoiceNotFound
 from vozclone.engines.catalog import engine_manifest
 from vozclone.pipeline import render_script
 
-MODEL_NAMES = ("6l", "24l", "castellano")
+MODEL_NAMES = ("6l", "24l", "castellano")  # Pocket TTS; las voces catalanas usan Matxa y ignoran --modelo
 
 
 def peak_ram_gb() -> float:
@@ -74,12 +74,31 @@ def authorized_reference(args):
     library = VoiceLibrary(args.datos, examples)
     voice_id = args.voz or library.id_for_reference(args.ref)
     reference, _ = library.reference_for_use(voice_id)
+    if reference is None:  # voz fija catalana: se usa el motor Matxa, no Pocket TTS
+        args.modelo = "matxa"
     return library, voice_id, reference
 
 
+def build_engine(args, library, voice_id, reference):
+    """Importación tardía: torch y onnxruntime tardan en cargar y la ayuda no los necesita."""
+    if reference is None:
+        from vozclone.engines.matxa import MatxaEngine
+
+        engine = MatxaEngine()
+        engine.set_speaker(library.get(voice_id).speaker)
+        return engine
+    from vozclone.engines.pocket import PocketEngine
+
+    engine = PocketEngine(args.modelo)
+    engine.set_voice(reference)
+    return engine
+
+
 def render_cli(engine, args, library, voice_id, text):
+    voice = library.get(voice_id)
     context = {"voice_id": voice_id, "engine": engine_manifest(args.modelo),
-               "reference_sha256": hashlib.sha256(library.get(voice_id).reference_path.read_bytes()).hexdigest()}
+               "reference_sha256": hashlib.sha256(
+                   f"matxa:{voice.speaker}".encode() if voice.engine == "matxa" else voice.reference_path.read_bytes()).hexdigest()}
     signature = hashlib.sha256(json.dumps([text, args.semilla, context], sort_keys=True).encode()).hexdigest()
     checkpoint = args.salida.parent / "_partials" / f"cli-{signature}"
     def check():
@@ -89,6 +108,7 @@ def render_cli(engine, args, library, voice_id, text):
         audio, _ = render_script(engine, [text], [], seed=args.semilla, check=check,
                                  progress=lambda f, detail: print(f"{f:.0%} {detail}"),
                                  checkpoint_dir=checkpoint, checkpoint_context=json.dumps(context, sort_keys=True))
+        shutil.rmtree(checkpoint, ignore_errors=True)  # completado: los fragmentos intermedios sobran
         return audio
     finally:
         try:
@@ -111,16 +131,14 @@ def run_vc(args: argparse.Namespace) -> None:
     else:
         from vozclone.engines.whisper import WhisperTranscriber
 
-        text = close_sentence(WhisperTranscriber().transcribe(source))
+        # Con una voz catalana, el audio de entrada se entiende como catalán.
+        text = close_sentence(WhisperTranscriber().transcribe(source, language="ca" if reference is None else "es"))
     transcribed = time.perf_counter()
     if len(text) > 12_000:
         raise ValueError("El texto supera 12.000 caracteres; divide el trabajo.")
     print(f"texto: {text}")
 
-    from vozclone.engines.pocket import PocketEngine
-
-    engine = PocketEngine(args.modelo)
-    engine.set_voice(reference)
+    engine = build_engine(args, library, voice_id, reference)
     ready = time.perf_counter()
     audio = render_cli(engine, args, library, voice_id, text)
     done = time.perf_counter()
@@ -171,13 +189,9 @@ def main(argv: list[str] | None = None) -> None:
     # Importación tardía: torch tarda en cargar y la ayuda no lo necesita.
     if len(args.texto) > 12_000:
         raise ValueError("El texto supera 12.000 caracteres; divide el trabajo.")
-    from vozclone.engines.pocket import PocketEngine
-
     start = time.perf_counter()
-    engine = PocketEngine(args.modelo)
-    loaded = time.perf_counter()
-    engine.set_voice(reference)
-    prepared = time.perf_counter()
+    engine = build_engine(args, library, voice_id, reference)
+    loaded = prepared = time.perf_counter()
     audio = render_cli(engine, args, library, voice_id, args.texto)
     done = time.perf_counter()
     with library.export_guard(voice_id):

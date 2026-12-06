@@ -19,7 +19,10 @@ class Segment:
 def close_sentence(text: str) -> str:
     """La puntuación guía la entonación; sin cierre claro la voz puede subir al final."""
     text = text.strip()
-    return text if text.endswith((".", "?", "!")) else text + "."
+    if text.endswith((".", "?", "!", "…", '"', "»", "”", ")")):
+        return text
+    # «Hola,» antes de una pausa pasa a «Hola.»: sin puntuación doble («Hola,.»).
+    return text.rstrip(",;:- ") + "."
 
 
 def apply_dictionary(text: str, words: list[tuple[str, str]]) -> str:

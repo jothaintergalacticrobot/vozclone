@@ -116,7 +116,7 @@ def test_corrupt_neighbor_does_not_break_other_voices(tmp_path):
     folder.mkdir()
     (folder / "meta.json").write_text("{")
     assert lib.get(voice.id).id == voice.id
-    assert [v.id for v in lib.list()] == [voice.id]
+    assert [v.id for v in lib.list() if not v.builtin] == [voice.id]
     assert "broken" in lib.read_errors
 
 
@@ -413,7 +413,7 @@ def test_transcription_windows_and_upload_survive_restart(tmp_path):
     from vozclone.jobs import Cancelled
     class Stop:
         count = 0
-        def transcribe(self, audio, *, check=None):
+        def transcribe(self, audio, *, language="es", check=None):
             self.count += 1
             if self.count == 2:
                 raise Cancelled
@@ -434,7 +434,7 @@ def test_transcription_windows_and_upload_survive_restart(tmp_path):
     services.engines.close()
     class Resume:
         count = 0
-        def transcribe(self, audio, *, check=None):
+        def transcribe(self, audio, *, language="es", check=None):
             self.count += 1
             return "next window"
     stt = Resume()

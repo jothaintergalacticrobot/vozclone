@@ -7,6 +7,7 @@ from faster_whisper import WhisperModel
 from huggingface_hub import snapshot_download
 
 from vozclone.audio import AudioBuffer
+from vozclone.audio.windows import windows
 
 REPOS = {
     "small": ("Systran/faster-whisper-small", "536b0662742c02347bc0e980a01041f333bce120"),
@@ -30,10 +31,9 @@ class WhisperTranscriber:
         parts = []
         # Bound each blocking CTranslate2 call; check cancellation between windows
         # and decoded segments. Twenty-second windows fit Whisper's context.
-        frame = 20 * WHISPER_RATE
-        for offset in range(0, samples.size, frame):
+        for begin, end in windows(samples, WHISPER_RATE):
             check()
-            segments, _ = self._model.transcribe(samples[offset:offset + frame].astype("float32", copy=False), language=language)
+            segments, _ = self._model.transcribe(samples[begin:end].astype("float32", copy=False), language=language)
             for segment in segments:
                 check()
                 parts.append(segment.text.strip())

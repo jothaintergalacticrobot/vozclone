@@ -21,7 +21,7 @@ The interface is dark, local and bilingual (`ES | EN` in the top bar). Click an 
 - **Text to speech** with [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (Kyutai): write a script in blocks, choose a voice, generate WAV audio. Optional pauses (`[pausa 1s]`), pronunciation dictionary, loudness normalisation (web −16, social −14, broadcast −23 LUFS), limiter and de-esser.
 - **Voice to voice:** your audio is transcribed with Whisper (`small`) and said again with the target voice. The words are kept; the original intonation and rhythm are not.
 - **Voice library with consent records:** a voice is usable only if it has a registered free licence or a registered consent from its holder. See the [consent guide](docs/CONSENT.md).
-- Spanish (Spain) is the supported language. Catalan is planned.
+- Spanish (Spain) is the main language and can be cloned. **Catalan** works with a built-in voice ([Matxa-TTS v2](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes), GPL-3.0, trained on CC BY-SA data): it does not clone voices, but it reads numbers aloud. The interface is available in Spanish, English and Catalan.
 
 ## Requirements
 
@@ -100,7 +100,7 @@ La interfaz es oscura, local y bilingüe (`ES | EN` en la barra superior). Pulsa
 - **Texto a voz** con [Pocket TTS](https://huggingface.co/kyutai/pocket-tts) (Kyutai): escribes el guion por bloques, eliges una voz y generas audio WAV. Admite pausas (`[pausa 1s]`), diccionario de pronunciación, normalización de sonoridad (web −16, redes −14, emisión −23 LUFS), limitador y de-esser.
 - **Voz a voz:** tu audio se transcribe con Whisper (`small`) y se vuelve a decir con la voz de destino. Se conservan las palabras; no la entonación ni el ritmo originales.
 - **Biblioteca de voces con registro de consentimiento:** una voz solo se puede usar si tiene licencia libre registrada o el consentimiento registrado de su titular. Consulta la [guía de consentimiento](docs/CONSENT.md).
-- El idioma compatible es el español de España. El catalán está previsto.
+- El español de España es el idioma principal y se puede clonar. El **catalán** funciona con una voz incluida ([Matxa-TTS v2](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes), GPL-3.0, entrenada con datos CC BY-SA): no clona voces, pero lee los números en voz alta. La interfaz está en español, inglés y catalán.
 
 ## Requisitos
 

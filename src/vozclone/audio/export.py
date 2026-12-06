@@ -2,6 +2,7 @@
 """Única salida de audio del sistema: nada más debe escribir archivos de audio."""
 
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -47,7 +48,18 @@ def export_audio(audio: AudioBuffer, path: Path | str, *, overwrite: bool = Fals
         else:
             # Link publication is atomic and refuses an existing destination,
             # including one created after the early existence check above.
-            os.link(temp, path)
+            try:
+                os.link(temp, path)
+            except FileExistsError:
+                raise
+            except OSError:
+                # Sistemas sin enlaces duros (exFAT/FAT32, algunas carpetas de red): creación exclusiva.
+                try:
+                    with open(path, "xb") as target, open(temp, "rb") as source:
+                        shutil.copyfileobj(source, target)
+                except BaseException:
+                    path.unlink(missing_ok=True)  # nunca dejar un WAV a medias
+                    raise
     finally:
         Path(temp).unlink(missing_ok=True)
     return path

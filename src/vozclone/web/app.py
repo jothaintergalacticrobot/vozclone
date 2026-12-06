@@ -22,7 +22,7 @@ from typing import Annotated
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -30,6 +30,7 @@ from vozclone import __version__
 from vozclone.audio import AudioBuffer, export_audio
 from vozclone.audio.load import read_audio, load_audio
 from vozclone.audio.post import measure_lufs
+from vozclone.audio.windows import windows
 from vozclone.engines.manager import Engines, total_ram_gb
 from vozclone.engines.catalog import engine_manifest
 from vozclone.ingest import build_reference, clip_report
@@ -47,7 +48,8 @@ MAX_VC_SECONDS = 600
 MAX_STORED_CLIPS = 40
 MAX_CLIPS_BYTES = 64 * 1024 * 1024
 MAX_TEXT_CHARS = 12_000
-OUTPUT_NAME = re.compile(r"^[0-9a-f]{32}\.wav$")
+OUTPUT_NAME = re.compile(r"[0-9a-f]{32}\.wav")
+ABANDONED_SECONDS = 24 * 3600
 DECODE_SLOTS = threading.BoundedSemaphore(2)
 
 
@@ -94,6 +96,7 @@ class TTSRequest(BaseModel):
 
 class TranscribeRequest(BaseModel):
     clip_ids: list[str] = Field(min_length=1, max_length=MAX_STORED_CLIPS)
+    language: str = Field(default="es", pattern="^(es|ca)$")  # idioma del audio: la voz catalana pide catalán
 
 
 class ClipChoice(BaseModel):
@@ -149,7 +152,8 @@ def cached_models() -> list[dict]:
     from huggingface_hub.constants import HF_HUB_CACHE
 
     items = [("Pocket TTS · 6 capas", "kyutai/pocket-tts", "rápido"), ("Pocket TTS · ajuste castellano", "inferencekey/pocket-tts-spanish-24l-castilian", "calidad"),
-             ("Whisper small", "Systran/faster-whisper-small", "transcripción")]
+             ("Whisper small", "Systran/faster-whisper-small", "transcripción"),
+             ("Matxa-TTS v2 · catalán", "BSC-LT/matxa-tts-v2-ca-central-graphemes", "catalán")]
     return [{"name": n, "repo": r, "use": u, "downloaded": (Path(HF_HUB_CACHE) / f"models--{r.replace('/', '--')}").is_dir()} for n, r, u in items]
 
 
@@ -166,6 +170,19 @@ def create_app(services: Services) -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.add_middleware(RequestLimitsMiddleware)
     svc = services
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return Response(status_code=204)  # sin icono propio: evita el 404 en la consola del navegador
+
+    def model_for(body: TTSRequest) -> str:
+        """Las voces fijas del catálogo catalán usan su propio motor; el perfil solo afecta a Pocket TTS."""
+        try:
+            if svc.library.get(body.voice).engine == "matxa":
+                return "matxa"
+        except VoiceNotFound:
+            pass
+        return PROFILES[body.profile]
     svc.outputs.mkdir(parents=True, exist_ok=True)
 
     @app.middleware("http")
@@ -292,6 +309,10 @@ def create_app(services: Services) -> FastAPI:
         svc.jobs.cancel_voice(voice_id)
         # A running engine owns its lock; invalidate its voice at release, without blocking revocation.
         svc.engines.invalidate_voice()
+        # Los audios ya exportados con esa voz también son material derivado: se borran y salen del historial.
+        for name in svc.jobs.purge_voice(voice_id):
+            if OUTPUT_NAME.fullmatch(name):
+                (svc.outputs / name).unlink(missing_ok=True)
         for manifest in (svc.outputs / "_partials").glob("*/progress.json"):
             try:
                 context = json.loads(json.loads(manifest.read_text(encoding="utf-8"))["context"])
@@ -351,15 +372,17 @@ def create_app(services: Services) -> FastAPI:
                     audio = svc.clips[clip_id].audio()
                 job.update(index / len(items), f"Transcribiendo {index + 1} de {len(items)}")
                 cached = fragments.setdefault(clip_id, {})
-                frame = 20 * audio.sample_rate
-                for offset in range(0, audio.samples.size, frame):
+                spans = windows(audio.samples, audio.sample_rate)
+                for number, (begin, end) in enumerate(spans):
                     job.check()
-                    key = str(offset // frame)
+                    key = str(number)
                     if key not in cached:
-                        cached[key] = stt.transcribe(AudioBuffer(audio.samples[offset:offset + frame], audio.sample_rate), check=job.check)
+                        cached[key] = stt.transcribe(AudioBuffer(audio.samples[begin:end], audio.sample_rate),
+                                                     language=body.language, check=job.check)
                         atomic_json(fragments_path, fragments)
-                texts[clip_id] = " ".join(cached[str(i)] for i in range((audio.samples.size + frame - 1) // frame)).strip()
+                texts[clip_id] = " ".join(cached[str(i)] for i in range(len(spans))).strip()
                 atomic_json(checkpoint, texts)
+        shutil.rmtree(checkpoint.parent, ignore_errors=True)  # terminado: ya no hace falta reanudar
         return {"texts": texts}
 
     svc.jobs.register_handler("transcripción", execute_transcription)
@@ -376,7 +399,7 @@ def create_app(services: Services) -> FastAPI:
         started = time.monotonic()
         body = TTSRequest.model_validate(payload)
         voice = svc.library.get(body.voice)
-        model = PROFILES[body.profile]
+        model = model_for(body)
         checkpoint = svc.outputs / "_partials" / job.id
         resumed = checkpoint.exists()
         try:
@@ -387,7 +410,10 @@ def create_app(services: Services) -> FastAPI:
             reference_audio, _ = svc.library.reference_for_use(body.voice)  # y otra vez al ejecutar: pudo revocarse
             with svc.engines.use_tts(model) as engine:
                 job.update(0.02, "Preparando la voz")
-                engine.set_voice(reference_audio)
+                if reference_audio is None:
+                    engine.set_speaker(voice.speaker)
+                else:
+                    engine.set_voice(reference_audio)
                 audio, warnings = render_script(engine, body.blocks, body.words, seed=body.seed, check=check,
                                                 progress=lambda f, d: job.update(0.05 + 0.85 * f, d),
                                                 checkpoint_dir=checkpoint,
@@ -405,6 +431,7 @@ def create_app(services: Services) -> FastAPI:
                                          output_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                          request_sha256=hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest())
             exported = load_audio(path)
+            shutil.rmtree(checkpoint, ignore_errors=True)  # exportado: los fragmentos intermedios sobran
             return {"file": path.name, "duration": round(exported.duration, 2), "lufs": round(measure_lufs(exported), 1),
                     "warnings": warnings, "voice": voice.name, "model": model}
         finally:
@@ -420,14 +447,14 @@ def create_app(services: Services) -> FastAPI:
 
     @app.post("/api/jobs/estimate")
     def estimate(body: TTSRequest):
-        return svc.library.audit.estimate(PROFILES[body.profile], sum(map(len, body.blocks)), hardware_key())
+        return svc.library.audit.estimate(model_for(body), sum(map(len, body.blocks)), hardware_key())
 
     @app.post("/api/jobs/tts")
     def tts(body: TTSRequest):
         voice = svc.library.get(body.voice)
         with svc.library.export_guard(body.voice):
             pass
-        model = PROFILES[body.profile]
+        model = model_for(body)
 
         chars = sum(len(b) for b in body.blocks)
         return svc.jobs.submit("síntesis", f"{voice.name} · {chars} caracteres", lambda job: execute_tts(job, body.model_dump()),
@@ -468,13 +495,13 @@ def create_app(services: Services) -> FastAPI:
     # --- resultados --------------------------------------------------------
     @app.get("/api/outputs/{name}")
     def output(name: str):
-        if not OUTPUT_NAME.match(name) or not (svc.outputs / name).is_file():
+        if not OUTPUT_NAME.fullmatch(name) or not (svc.outputs / name).is_file():
             raise HTTPException(404, "Ese audio no existe.")
         return FileResponse(svc.outputs / name, media_type="audio/wav", filename=name)
 
     @app.delete("/api/outputs/{name}")
     def delete_output(name: str):
-        if not OUTPUT_NAME.match(name):
+        if not OUTPUT_NAME.fullmatch(name):
             raise HTTPException(404, "Ese audio no existe.")
         (svc.outputs / name).unlink(missing_ok=True)
         return {"ok": True}
@@ -485,6 +512,10 @@ def create_app(services: Services) -> FastAPI:
 def build_services(data_dir: Path, outputs_dir: Path, examples_dir: Path | None, *, tts_factory=None, stt_factory=None) -> Services:
     if tts_factory is None:
         def tts_factory(model):  # importación tardía: torch tarda en cargar
+            if model == "matxa":
+                from vozclone.engines.matxa import MatxaEngine
+
+                return MatxaEngine()
             from vozclone.engines.pocket import PocketEngine
 
             return PocketEngine(model)
@@ -496,7 +527,27 @@ def build_services(data_dir: Path, outputs_dir: Path, examples_dir: Path | None,
             return WhisperTranscriber()
 
     clips = {}
-    for path in (data_dir / "_uploads").glob("*.json"):
+    uploads = data_dir / "_uploads"
+    now = time.time()
+    # Muestras subidas y abandonadas (pestaña cerrada antes de crear la voz): la interfaz ya no las conoce
+    # y ocuparían la cuota para siempre, además de ser audio de una voz. Se borran pasado un día.
+    for path in list(uploads.glob("*")):
+        try:
+            if path.is_file() and now - path.stat().st_mtime > ABANDONED_SECONDS:
+                path.unlink()
+        except OSError:
+            continue
+    for path in (uploads).glob("*.wav"):
+        if not path.with_suffix(".json").is_file():
+            path.unlink(missing_ok=True)  # WAV sin sus metadatos: huérfano
+    # Fragmentos de trabajos interrumpidos hace más de una semana: ya nadie los va a reanudar.
+    for folder in list((outputs_dir / "_partials").glob("*")) if (outputs_dir / "_partials").is_dir() else []:
+        try:
+            if folder.is_dir() and now - folder.stat().st_mtime > 7 * 86_400:
+                shutil.rmtree(folder, ignore_errors=True)
+        except OSError:
+            continue
+    for path in uploads.glob("*.json"):
         try:
             if not re.fullmatch(r"[0-9a-f]{16}", path.stem) or not path.with_suffix(".wav").is_file():
                 continue
