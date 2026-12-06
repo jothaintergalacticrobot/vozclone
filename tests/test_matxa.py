@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -42,10 +44,16 @@ def test_speaker_range_is_validated():
 
 def test_real_synthesis_if_weights_are_cached(monkeypatch):
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
-    try:
-        engine = MatxaEngine()
-    except Exception:  # pesos no descargados en esta máquina
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    from vozclone.engines.catalog import MATXA_ONNX, MATXA_REPO, MATXA_REVISION
+
+    try:  # solo la ausencia de los pesos se trata como «omitida»
+        weights = hf_hub_download(MATXA_REPO, MATXA_ONNX, revision=MATXA_REVISION)
+    except LocalEntryNotFoundError:
         pytest.skip("Matxa weights are not cached")
+    engine = MatxaEngine(Path(weights))  # un modelo dañado o un error de ONNX Runtime SÍ debe hacer fallar la prueba
     audio = engine.synthesize("Bon dia, com estàs?", seed=1)
     assert audio.sample_rate == 22050 and 1.0 < audio.duration < 8.0
     assert np.isfinite(audio.samples).all() and 0.02 < np.abs(audio.samples).max() <= 1.0

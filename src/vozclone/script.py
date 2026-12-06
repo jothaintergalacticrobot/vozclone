@@ -19,6 +19,8 @@ class Segment:
 def close_sentence(text: str) -> str:
     """La puntuación guía la entonación; sin cierre claro la voz puede subir al final."""
     text = text.strip()
+    if not text.strip(",;:- "):
+        return ""  # sin nada que decir no se inventa un punto: quien llama debe tratarlo como «sin texto»
     if text.endswith((".", "?", "!", "…", '"', "»", "”", ")")):
         return text
     # «Hola,» antes de una pausa pasa a «Hola.»: sin puntuación doble («Hola,.»).

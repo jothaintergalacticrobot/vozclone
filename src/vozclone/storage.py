@@ -80,3 +80,29 @@ def atomic_json(path: Path, value: object) -> None:
         os.replace(temporary, path)
     finally:
         Path(temporary).unlink(missing_ok=True)
+
+
+class InstanceInUse(RuntimeError):
+    """Otro proceso ya está usando esta carpeta de datos."""
+
+
+def exclusive_instance(path: Path):
+    """Reserva `path` para este proceso mientras viva el objeto devuelto. Dos servidores sobre las mismas
+    carpetas se pisarían la cola y el historial (cada uno guarda su copia): el segundo se niega a arrancar."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stream = path.open("a+b")
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            if path.stat().st_size == 0:
+                stream.write(b"\0")
+                stream.flush()
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        stream.close()
+        raise InstanceInUse(str(path)) from error
+    return stream

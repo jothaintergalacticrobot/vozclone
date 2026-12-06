@@ -20,6 +20,15 @@ The third-party Castilian fine-tune is described as a pilot. Its approximately 1
 
 Matxa does **not** clone voices: it speaks with its built-in voices, trained on FestCat (CC BY-SA 3.0) and OpenSLR 69 (CC BY-SA 4.0). It works on graphemes, so it needs no phonemizer. Numbers are read out automatically (integers, thousands with a dot, decimals with a comma, percentages and euros), agreeing in gender with the next word (“una hora”, “dues hores”; a rule-based guess, extendable through exception lists in `text_ca.py`); ordinals such as “1r” or abbreviations such as “5G” must be written out. Voice to voice with a Catalan target voice transcribes the input audio as Catalan. The multi-accent v2 variant is not used: its license is custom and non-commercial. Measured 2026-12-06 on Apple M1/16 GB (not the reference machine): RTF 0.17–0.19 with a warm model, ONNX on CPU. Voice quality was judged by ear by the holder (voice 50 preferred). Cloning a voice into Catalan (kNN-VC on a Matxa recording) was tested and **not adopted**: with a Castilian reference the result sounds like a foreign accent, and with a Catalan reference the direct Matxa voice still sounded better.
 
+## Voice activity detection and noise reduction (sample preparation)
+
+| Component | Size | License | Use |
+|---|---|---|---|
+| [Silero VAD v5](https://github.com/snakers4/silero-vad) (ONNX, commit `446da2a`, SHA-256 checked) | 2.2 MB | MIT | Detects how much of a sample is speech; trims by speech instead of by level; gives the noise-reduction step a noise profile |
+| Spectral-subtraction noise reduction (own code, `scipy`) | none | GPL-3.0 (this repository) | Optional, off by default: attenuates constant noise (hiss, hum) by at most 15 dB |
+
+Measured 2026-12-06 on Apple M1/16 GB (not the reference machine): VAD RTF 0.004–0.011 on CPU with `onnxruntime` only (no PyTorch). Noise reduction was checked against a known clean original (real speech plus hiss, pink noise or mains hum at 5–20 dB SNR): +3.4 to +9 dB SNR improvement, and ~+10 dB for hum. Limits: it only handles **stationary** noise (not voices, music or traffic); it needs at least 0.3 s without speech to measure the noise and otherwise leaves the audio untouched and says so (continuous speech must never be attenuated as if it were noise); strong reduction can leave artefacts, so listen to the result. If the VAD model cannot be downloaded, preparation falls back to level-based trimming. **Speaker diarization is not implemented** on purpose: it needs automatic speaker comparison, which the holder excluded on 2026-12-06 (see consent rules).
+
 ## Transcription (resynthesis workflow)
 
 | Model | Download | License | Use |
@@ -71,6 +80,15 @@ El ajuste `castellano` es de un tercero, que lo describe como versión piloto. N
 | [BSC-LT/matxa-tts-v2-ca-central-graphemes](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes) (Matxa-TTS v2, ONNX), revisión `c4d3016` | 270 MB | GPL-3.0 (ficha del modelo) | Habla en catalán con 80 voces incluidas; voz predeterminada, la 50 |
 
 Matxa **no clona** voces: habla con las suyas, entrenadas con FestCat (CC BY-SA 3.0) y OpenSLR 69 (CC BY-SA 4.0). Trabaja con letras, así que no necesita fonemizador. Lee los números automáticamente (enteros, miles con punto, decimales con coma, porcentajes y euros), con concordancia de género con la palabra siguiente («una hora», «dues hores»; es una regla aproximada, ampliable con las listas de excepciones de `text_ca.py`); los ordinales como «1r» o siglas como «5G» hay que escribirlos con letras. En voz a voz con una voz de destino catalana, el audio de entrada se transcribe como catalán. No se usa la variante multiacento v2: su licencia es propia y no comercial. Medido el 2026-12-06 en un Apple M1 de 16 GB (no es el equipo de referencia): RTF 0,17–0,19 con el modelo ya cargado, ONNX en CPU. La calidad de las voces la valoró el titular de oído (prefirió la 50). Se probó clonar una voz al catalán (kNN-VC sobre una locución de Matxa) y **no se adopta**: con referencia castellana suena a acento extranjero, y con referencia catalana la voz directa de Matxa seguía sonando mejor.
+
+## Detección de voz y reducción de ruido (preparación de muestras)
+
+| Componente | Tamaño | Licencia | Uso |
+|---|---|---|---|
+| [Silero VAD v5](https://github.com/snakers4/silero-vad) (ONNX, commit `446da2a`, SHA-256 verificado) | 2,2 MB | MIT | Detecta cuánto de una muestra es voz; recorta por voz y no por nivel; da un perfil de ruido a la reducción de ruido |
+| Reducción de ruido por sustracción espectral (código propio, `scipy`) | ninguno | GPL-3.0 (este repositorio) | Opcional y desactivada por defecto: atenúa ruido constante (siseo, zumbido) como mucho 15 dB |
+
+Medido el 2026-12-06 en un Apple M1 de 16 GB (no es el equipo de referencia): RTF del VAD 0,004–0,011 en CPU solo con `onnxruntime` (sin PyTorch). La reducción de ruido se comprobó contra un original limpio conocido (voz real con siseo, ruido rosa o zumbido de red a 5–20 dB de SNR): mejora de +3,4 a +9 dB de SNR, y ~+10 dB con zumbido. Límites: solo trata ruido **estacionario** (no voces, música ni tráfico); necesita al menos 0,3 s sin voz para medir el ruido y, si no los hay, deja el audio intacto y lo avisa (la voz continua nunca debe atenuarse como si fuera ruido); una reducción fuerte puede dejar artefactos, así que conviene escuchar el resultado. Si no se puede descargar el modelo del VAD, la preparación recorta por nivel como antes. **La diarización de hablantes no está implementada** a propósito: exige comparar hablantes automáticamente, algo que el titular excluyó el 2026-12-06 (ver las reglas de consentimiento).
 
 ## Transcripción (voz a voz)
 

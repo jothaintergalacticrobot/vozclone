@@ -54,11 +54,12 @@ def export_audio(audio: AudioBuffer, path: Path | str, *, overwrite: bool = Fals
                 raise
             except OSError:
                 # Sistemas sin enlaces duros (exFAT/FAT32, algunas carpetas de red): creación exclusiva.
+                target = open(path, "xb")  # FileExistsError: el destino ya es de otro; no se toca
                 try:
-                    with open(path, "xb") as target, open(temp, "rb") as source:
+                    with target, open(temp, "rb") as source:
                         shutil.copyfileobj(source, target)
                 except BaseException:
-                    path.unlink(missing_ok=True)  # nunca dejar un WAV a medias
+                    path.unlink(missing_ok=True)  # solo llega aquí un archivo creado por esta operación
                     raise
     finally:
         Path(temp).unlink(missing_ok=True)

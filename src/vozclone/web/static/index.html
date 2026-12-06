@@ -131,6 +131,7 @@ input[type=range]{accent-color:#edb866}.range-ends{color:#a1a7b6}.switch{backgro
 <div class="hint" id="ing-total" style="margin-top:12px"></div></div>
 <div class="card content-card"><h2>2. Limpieza y transcripción</h2><p class="subtitle" style="margin-bottom:14px">Se comprueba el nivel, la saturación y el ruido de cada muestra. Al unirlas se igualan al mismo nivel.</p>
 <label class="check"><input type="checkbox" id="ing-trim" checked onchange="renderIngest()">Recortar los silencios del principio y del final</label>
+<label class="check" title="Reducción conservadora de ruido constante (siseo, zumbidos). Escucha el resultado: una limpieza fuerte puede dejar artefactos."><input type="checkbox" id="ing-denoise">Reducir el ruido de fondo</label>
 <button class="btn" id="btn-ing-transcribe" disabled style="width:100%;margin-top:16px" onclick="transcribeIngest()">Transcribir las muestras elegidas</button>
 <div class="progress hidden" id="ing-progress"><span></span></div><p class="hint" id="ing-status">La transcripción es opcional, pero algunos modelos mejoran con ella. Puedes corregir el texto en cada muestra.</p>
 <div class="splitline"></div>
@@ -179,7 +180,7 @@ const initial={title:'Proyecto sin título',blocks:['Hola, esta es una prueba de
 let state;try{state={...initial,...JSON.parse(localStorage.getItem(STORE)||'null')}}catch{state=structuredClone(initial)}
 let voices=[],status=null,activeBlock=0,currentJob=null,lastFocus=null,ingest=[],vcClip=null,resultFile=null,vcBusy=false;
 
-function store(){try{localStorage.setItem(STORE,JSON.stringify(state));$('#saved-status').textContent='Guardado en este navegador'}catch{$('#saved-status').textContent='No se pudo guardar localmente'}}
+function store(){try{localStorage.setItem(STORE,JSON.stringify(state));$('#saved-status').textContent='Guardado en este navegador';return true}catch{$('#saved-status').textContent='No se pudo guardar localmente';return false}}
 function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.add('hidden'),5200)}
 const fmt=(s)=>{s=Math.max(0,Math.round(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 
@@ -202,7 +203,7 @@ $$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 /* ---------- ventanas ---------- */
 function openModal(html){lastFocus=document.activeElement;$('#modal').innerHTML=html;$('#modal-back').classList.remove('hidden');setTimeout(()=>$('#modal').querySelector('input,button')?.focus(),20)}
 function closeModal(){$('#modal-back').classList.add('hidden');lastFocus?.focus();stopRecording().catch(()=>{})}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal-back').classList.contains('hidden'))closeModal()});
 function help(){openModal(`<h2 id="modal-title">Cómo funciona</h2><p>Escribe el guion por bloques, elige una voz y genera el audio. Todo ocurre en este ordenador: ni el texto ni el audio salen de él.</p><p>Una voz solo se puede usar si tiene licencia libre registrada o el consentimiento de su titular. Para crear una voz propia, ve a «Preparar voz» y después registra el consentimiento en «Mis voces».</p><p>La primera generación tarda más porque descarga y carga el modelo. Si el equipo va justo de memoria, puedes liberarla en Configuración.</p><button class="btn primary" onclick="closeModal()">Entendido</button>`)}
 
 /* ---------- voces ---------- */
@@ -231,6 +232,16 @@ function renderVoiceSelect(){
   if(keep)target.value=keep;
   renderBlocks();
 }
+// La API admite bloques de hasta 2000 caracteres: un texto largo (voz a voz) se divide por frases.
+function splitText(text,max=1800){
+  const pieces=text.split(/(?<=[.!?…])\s+/),blocks=[];let current='';
+  const push=s=>{if(s)blocks.push(s)};
+  for(let piece of pieces){
+    while(piece.length>max){const cut=piece.lastIndexOf(' ',max);const at=cut>0?cut:max;push(current);current='';push(piece.slice(0,at).trim());piece=piece.slice(at).trim()}
+    if(current&&current.length+1+piece.length>max){push(current);current=piece}else current=current?current+' '+piece:piece;
+  }
+  push(current);return blocks.length?blocks:[text];
+}
 function setGender(g){state.gender=g;store();renderVoiceSelect()}
 const voiceLanguage=v=>v.language&&v.language.startsWith('Català')?'ca-ES':'es-ES';
 const SAMPLE_TEXT={'es-ES':'Hola, esta es una prueba de referencia.','ca-ES':'Hola, aquesta és una prova de referència.'};
@@ -252,7 +263,7 @@ function renderVoices(){
       !v.builtin&&['pendiente','caducado'].includes(v.state)?`<button class="btn primary" onclick="openConsent('${esc(v.id)}')">Registrar consentimiento</button>`:'',
       !v.builtin&&v.state==='registrado'?`<button class="btn" onclick="revokeVoice('${esc(v.id)}')">Revocar</button>`:'',
       !v.builtin?`<button class="iconbutton" aria-label="Eliminar voz ${esc(v.name)}" onclick="deleteVoice('${esc(v.id)}')">${icon('trash')}</button>`:''].join('');
-    return `<div class="card voicecard"><div class="avatar">${esc(v.name[0])}</div><h3>${esc(v.name)}</h3><small>${v.gender==='m'?'Voz de hombre':'Voz de mujer'} · ${esc(v.language)}</small><p>${esc(v.note)}<br><span style="font-size:12px">${detail}</span></p>${pill(v)}<p style="font-size:12px;margin:10px 0">${esc(v.reason)}</p>${v.usable?`<audio controls preload="none" style="width:100%;margin-bottom:12px" src="/api/voices/${esc(v.id)}/reference"></audio>`:''}<div class="actions" style="flex-wrap:wrap">${actions}</div></div>`}).join('')||'<div class="empty">Todavía no hay voces.</div>';
+    return `<div class="card voicecard"><div class="avatar">${esc(v.name[0])}</div><h3>${esc(v.name)}</h3><small>${v.gender==='m'?'Voz de hombre':'Voz de mujer'} · ${esc(v.language)}</small><p>${esc(v.note)}<br><span style="font-size:12px">${detail}</span></p>${pill(v)}<p style="font-size:12px;margin:10px 0">${esc(v.reason)}</p>${v.usable&&v.engine!=='matxa'?`<audio controls preload="none" style="width:100%;margin-bottom:12px" src="/api/voices/${esc(v.id)}/reference"></audio>`:''}<div class="actions" style="flex-wrap:wrap">${actions}</div></div>`}).join('')||'<div class="empty">Todavía no hay voces.</div>';
 }
 function useVoice(id){const v=voiceById(id);state.gender=v.gender;state.language=voiceLanguage(v);state.voice=id;store();renderVoiceSelect();showPage('studio')}
 async function revokeVoice(id){if(!confirm('¿Revocar el consentimiento? La voz dejará de poder usarse.'))return;try{await postJSON(`/api/voices/${id}/revoke`,{});await refreshVoices();toast('Consentimiento revocado.')}catch(e){toast(e.message)}}
@@ -331,6 +342,7 @@ async function submitConsent(e,id){
 
 /* ---------- editor de guion ---------- */
 function renderBlocks(){
+  if(document.activeElement!==$('#full-editor'))$('#full-editor').value=state.blocks.join('\n\n');  // el editor completo nunca conserva el guion de otro proyecto
   const v=voiceById(state.voice),name=v?v.name:'Sin voz';
   $('#blocks').innerHTML=state.blocks.map((text,i)=>`<article class="block ${i===activeBlock?'focus':''}"><div class="block-top"><div class="voicechip"><span class="tinyavatar">${esc(name[0])}</span>${esc(name)}<span class="lang">${voiceLanguage(voiceById(state.voice)||{})==='ca-ES'?'CA':'ES'}</span></div><button class="iconbutton" style="padding:0" aria-label="Eliminar bloque ${i+1}" onclick="removeBlock(${i})">${icon('trash')}</button></div><textarea aria-label="Texto del bloque ${i+1}" onfocus="focusBlock(${i})" oninput="updateBlock(${i},this.value)">${esc(text)}</textarea><div class="block-bottom"><span>${String(i+1).padStart(2,'0')} <span style="margin:0 5px;color:#a1a7b6">/</span><span id="count-${i}">${text.length} caracteres</span></span></div></article>`).join('');
   updateStats();
@@ -363,7 +375,7 @@ const postOptions=()=>({loudness:state.loudness||null,deesser:!!state.deesser,li
 
 function setBusy(on){$('#generate').disabled=on;$('#cancel').classList.toggle('hidden',!on);$('#progress').classList.toggle('hidden',!on);if(on)$('#download').classList.add('hidden')}
 let estimateTimer=null;
-async function estimateJob(){try{const blocks=state.blocks.filter(b=>b.trim());if(!blocks.length||currentJob)return;const e=await postJSON('/api/jobs/estimate',{blocks,voice:state.voice||'preview',profile:state.quality,words:state.words});$('#job-detail').textContent=e.seconds?`Tiempo orientativo: ${e.range[0]}–${e.range[1]} s (${e.samples} trabajos medidos aquí).`:e.reason}catch{}}
+async function estimateJob(){try{const blocks=state.blocks.filter(b=>b.trim()).flatMap(b=>splitText(b.trim()));if(!blocks.length||currentJob)return;const e=await postJSON('/api/jobs/estimate',{blocks,voice:state.voice||'preview',profile:state.quality,words:state.words});$('#job-detail').textContent=e.seconds?`Tiempo orientativo: ${e.range[0]}–${e.range[1]} s (${e.samples} trabajos medidos aquí).`:e.reason}catch{$('#job-detail').textContent=''}}
 function scheduleEstimate(){clearTimeout(estimateTimer);estimateTimer=setTimeout(estimateJob,700)}
 $('#blocks').addEventListener('input',scheduleEstimate);
 function showProgress(j){
@@ -372,7 +384,7 @@ function showProgress(j){
 }
 async function generate(){
   if(currentJob)return;
-  const blocks=state.blocks.filter(b=>b.trim());
+  const blocks=state.blocks.filter(b=>b.trim()).flatMap(b=>splitText(b.trim()));  // la API admite 2000 caracteres por bloque
   if(!blocks.length){toast('Escribe un texto antes de generar.');return}
   const v=voiceById(state.voice);
   if(!v||!v.usable){toast('Elige una voz con licencia libre o consentimiento vigente.');return}
@@ -427,10 +439,11 @@ async function loadVc(f){
   if(!f)return;
   $('#btn-transcribe').disabled=true;$('#vc-status').textContent='Cargando el audio…';
   try{
-    if(vcClip)api('/api/clips/'+vcClip.id,{method:'DELETE'}).catch(()=>{});
+    const previous=vcClip;
+    if(previous)api('/api/clips/'+previous.id,{method:'DELETE'}).catch(()=>{});
     const fd=new FormData();fd.append('file',f);
     vcClip=await api('/api/clips',{method:'POST',body:fd});
-    if(vcClip.localUrl)URL.revokeObjectURL(vcClip.localUrl);
+    if(previous&&previous.localUrl)URL.revokeObjectURL(previous.localUrl);
     vcClip.localUrl=URL.createObjectURL(f);
     $('#source-audio').src=vcClip.localUrl;$('#source-audio').classList.remove('hidden');
     $('#audio-name').textContent=`${f.name} · ${vcClip.duration} s`;
@@ -439,13 +452,14 @@ async function loadVc(f){
   }catch(e){vcClip=null;$('#vc-status').textContent=e.message;toast(e.message)}
 }
 async function transcribeVc(){
-  if(!vcClip||vcBusy)return;vcBusy=true;$('#btn-transcribe').disabled=true;
+  if(!vcClip||vcBusy)return;vcBusy=true;$('#btn-transcribe').disabled=true;const clip=vcClip;
   const bar=$('#vc-progress');bar.classList.remove('hidden');
   try{
-    const job=await postJSON('/api/jobs/transcribe',{clip_ids:[vcClip.id],language:voiceLanguage(voiceById($('#target-voice').value)||{})==='ca-ES'?'ca':'es'});
+    const job=await postJSON('/api/jobs/transcribe',{clip_ids:[clip.id],language:voiceLanguage(voiceById($('#target-voice').value)||{})==='ca-ES'?'ca':'es'});
     const done=await pollJob(job.id,j=>{$('#vc-status').textContent=j.state==='en cola'?'En cola…':'Transcribiendo… la primera vez tarda por la carga del modelo.';bar.querySelector('span').style.width=(j.progress*100)+'%'});
+    if(vcClip!==clip)return;  // mientras tanto se cargó otro audio: este resultado ya no corresponde
     if(done.state!=='terminado')throw new Error(done.error||'La transcripción no terminó.');
-    $('#vc-text').value=done.result.texts[vcClip.id]||'';$('#vc-text-wrap').classList.remove('hidden');
+    $('#vc-text').value=done.result.texts[clip.id]||'';$('#vc-text-wrap').classList.remove('hidden');
     $('#btn-convert').disabled=!$('#vc-text').value.trim();$('#vc-status').textContent='Revisa el texto y pulsa «Convertir».';
   }catch(e){$('#vc-status').textContent=e.message;toast(e.message)}
   finally{vcBusy=false;$('#btn-transcribe').disabled=false;bar.classList.add('hidden')}
@@ -454,14 +468,16 @@ async function convertVc(){
   if(vcBusy)return;
   const voice=$('#target-voice').value;if(!voice){toast('No hay ninguna voz utilizable. Revisa «Mis voces».');return}
   const text=$('#vc-text').value.trim();if(!text){toast('El texto está vacío.');return}
+  const clip=vcClip;  // el original que se compara es el de ESTA conversión, aunque luego se cargue otro archivo
   vcBusy=true;$('#btn-convert').disabled=true;const bar=$('#vc-progress');bar.classList.remove('hidden');$('#vc-result').classList.add('hidden');
   try{
-    const job=await postJSON('/api/jobs/tts',{blocks:[text],voice,profile:state.quality,seed:Number(state.seed)||0,words:state.words,post:postOptions()});
+    const job=await postJSON('/api/jobs/tts',{blocks:splitText(text),voice,profile:state.quality,seed:Number(state.seed)||0,words:state.words,post:postOptions()});
     const done=await pollJob(job.id,j=>{$('#vc-status').textContent=(j.state==='en cola'?'En cola…':'Generando… ')+(j.detail||'');bar.querySelector('span').style.width=(j.progress*100)+'%'});
+    if(vcClip!==clip)return;  // se cargó otro audio durante la conversión: no se muestra el resultado del anterior
     if(done.state==='cancelado'){$('#vc-status').textContent='Cancelado.';return}
     if(done.state!=='terminado')throw new Error(done.error||'La conversión falló.');
     const url='/api/outputs/'+done.result.file;
-    $('#vc-a').src=vcClip.localUrl;$('#vc-b').src=url;$('#vc-download').href=url;$('#vc-download').download='vozclone-'+done.result.file;
+    $('#vc-a').src=clip.localUrl;$('#vc-b').src=url;$('#vc-download').href=url;$('#vc-download').download='vozclone-'+done.result.file;
     $('#vc-result').classList.remove('hidden');$('#vc-status').textContent=`Listo · ${done.result.duration} s · ${done.result.lufs} LUFS`;
     if(done.result.warnings.length)toast(done.result.warnings.join(' '));
   }catch(e){$('#vc-status').textContent=e.message;toast(e.message)}
@@ -485,8 +501,8 @@ function selectedSeconds(){const trim=$('#ing-trim').checked;let total=0,n=0;ing
 function renderIngest(){
   const trim=$('#ing-trim').checked;
   $('#ing-list').innerHTML=ingest.map((c,i)=>{
-    const warn=[c.clipped?'saturada':'',c.peak_db<-30?'muy baja':'',c.snr_db<25?'ruido alto':''].filter(Boolean);
-    return `<div class="list-row" style="flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${c.include?'checked':''} onchange="ingest[${i}].include=this.checked;renderIngest()" aria-label="Usar ${esc(c.name)}"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(c.name)}</b><small style="display:block">${c.duration} s${trim?` (${c.trimmed_duration} s sin silencios)`:''} · pico ${c.peak_db} dBFS · SNR ~${c.snr_db} dB${warn.length?' · <span style="color:#e0a35a">'+warn.join(', ')+'</span>':''}</small></div><button class="iconbutton" aria-label="Subir" onclick="moveClip(${i},-1)">▲</button><button class="iconbutton" aria-label="Bajar" onclick="moveClip(${i},1)">▼</button><button class="iconbutton" aria-label="Quitar" onclick="dropClip(${i})">${icon('trash')}</button></div><textarea class="text-input" rows="2" placeholder="Transcripción (opcional)" oninput="ingest[${i}].text=this.value">${esc(c.text)}</textarea></div>`}).join('');
+    const warn=[c.clipped?'saturada':'',c.peak_db<-30?'muy baja':'',c.snr_db<25?'ruido alto':'',c.vad&&c.speech_seconds<1.5?'poca voz':''].filter(Boolean);
+    return `<div class="list-row" style="flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${c.include?'checked':''} onchange="ingest[${i}].include=this.checked;renderIngest()" aria-label="Usar ${esc(c.name)}"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(c.name)}</b><small style="display:block">${c.duration} s${trim?` (${c.trimmed_duration} s sin silencios)`:''} · pico ${c.peak_db} dBFS · SNR ~${c.snr_db} dB${c.vad?` · ${c.speech_seconds} s de voz`:''}${warn.length?' · <span style="color:#e0a35a">'+warn.join(', ')+'</span>':''}</small></div><button class="iconbutton" aria-label="Subir" onclick="moveClip(${i},-1)">▲</button><button class="iconbutton" aria-label="Bajar" onclick="moveClip(${i},1)">▼</button><button class="iconbutton" aria-label="Quitar" onclick="dropClip(${i})">${icon('trash')}</button></div><textarea class="text-input" rows="2" placeholder="Transcripción (opcional)" oninput="ingest[${i}].text=this.value">${esc(c.text)}</textarea></div>`}).join('');
   const total=selectedSeconds(),n=ingest.filter(c=>c.include).length;
   $('#ing-total').textContent=!n?'Sin muestras elegidas.':`Referencia total: ${total.toFixed(1)} s.`+(total<REC_REF?' Es corta: funciona, pero con menos parecido.':total>MAX_REF?' Pasa de 29 s: se recortará el audio restante.':' Buena duración.');
   $('#btn-ing-transcribe').disabled=!n;updateCreate();
@@ -519,7 +535,7 @@ async function createVoice(){
   $('#btn-create-voice').disabled=true;
   try{
     const r=await postJSON('/api/voices',{name:$('#new-name').value,gender:$('#new-gender').value,source:$('#new-source').value,
-      transcript:chosen.map(c=>c.text.trim()).filter(Boolean).join(' '),clips:chosen.map(c=>({id:c.id,trim:$('#ing-trim').checked}))});
+      transcript:chosen.map(c=>c.text.trim()).filter(Boolean).join(' '),denoise:$('#ing-denoise').checked,clips:chosen.map(c=>({id:c.id,trim:$('#ing-trim').checked}))});
     ingest.forEach(c=>api('/api/clips/'+c.id,{method:'DELETE'}).catch(()=>{}));ingest=[];
     $('#new-name').value='';$('#new-source').value='';$('#new-own').checked=false;
     await showPage('voices');
@@ -533,9 +549,10 @@ $('#ing-drop').addEventListener('drop',e=>{e.preventDefault();addClips(e.dataTra
 /* ---------- proyectos ---------- */
 function saveProject(){
   state.title=$('#project-title').textContent.trim()||'Sin título';
-  const entry={id:state.projectId||Date.now(),title:state.title,blocks:[...state.blocks],voice:state.voice,gender:state.gender,quality:state.quality,seed:state.seed,loudness:state.loudness,deesser:state.deesser,limiter:state.limiter,date:new Date().toISOString()};
+  const entry={id:state.projectId||Date.now(),title:state.title,blocks:[...state.blocks],voice:state.voice,gender:state.gender,language:state.language,quality:state.quality,seed:state.seed,loudness:state.loudness,deesser:state.deesser,limiter:state.limiter,date:new Date().toISOString()};
   const i=state.projects.findIndex(p=>p.id===entry.id);if(i<0)state.projects.unshift(entry);else state.projects[i]=entry;
-  state.projectId=entry.id;store();toast('Proyecto guardado en este navegador.');
+  state.projectId=entry.id;
+  if(store())toast('Proyecto guardado en este navegador.');else toast('No se pudo guardar el proyecto: el navegador rechazó el guardado (¿almacenamiento lleno?). Copia tu guion para no perderlo.');
 }
 function freshProject(){if(currentJob){toast('Espera a que termine la generación.');return}state.projectId=null;state.title='Proyecto sin título';state.blocks=[''];$('#project-title').textContent=state.title;renderBlocks();store();showPage('studio')}
 function renderProjects(){
@@ -545,7 +562,8 @@ function deleteProject(id){state.projects=state.projects.filter(p=>p.id!==id);if
 function loadProject(id){
   if(currentJob){toast('Espera a que termine la generación.');return}
   const p=state.projects.find(p=>p.id===id);if(!p)return;
-  Object.assign(state,{title:p.title,projectId:p.id,blocks:[...p.blocks],voice:p.voice,gender:p.gender||state.gender,quality:p.quality||'quality',seed:p.seed??1234,loudness:p.loudness||'',deesser:!!p.deesser,limiter:p.limiter!==false});
+  const saved=voiceById(p.voice);  // proyectos antiguos sin idioma: se deduce de la voz guardada
+  Object.assign(state,{title:p.title,projectId:p.id,blocks:[...p.blocks],voice:p.voice,gender:p.gender||state.gender,language:p.language||(saved?voiceLanguage(saved):state.language),quality:p.quality||'quality',seed:p.seed??1234,loudness:p.loudness||'',deesser:!!p.deesser,limiter:p.limiter!==false});
   $('#project-title').textContent=state.title;applyOptions();renderVoiceSelect();store();showPage('studio');
 }
 // Aquí solo se descarga el JSON del proyecto. Todo el audio sale por export_audio, en el servidor.
@@ -571,7 +589,7 @@ async function renderHistory(){
   }catch(e){$('#history-list').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
 }
 async function resumeJob(id){try{const j=await postJSON(`/api/jobs/${id}/resume`,{});await pollJob(j.id,()=>{});await renderHistory()}catch(e){toast(e.message)}}
-async function clearHistory(){if(!confirm('¿Borrar el historial? Los audios generados se quedan en la carpeta de salidas.'))return;try{await api('/api/history',{method:'DELETE'});renderHistory()}catch(e){toast(e.message)}}
+async function clearHistory(){if(!confirm('¿Borrar el historial? También se borran los guiones guardados de los trabajos que se podían reanudar. Los audios generados se quedan en la carpeta de salidas.'))return;try{await api('/api/history',{method:'DELETE'});renderHistory()}catch(e){toast(e.message)}}
 async function refreshStatus(){
   status=await api('/api/status');
   const h=status.hardware,l=status.loaded;

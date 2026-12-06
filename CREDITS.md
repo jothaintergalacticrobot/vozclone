@@ -29,6 +29,7 @@ See `MODELS.md` for model conditions (Kyutai Pocket TTS and inferencekey's Casti
 | PyAV / protobuf / flatbuffers | BSD-3-Clause / BSD-3-Clause / Apache-2.0 | https://pypi.org |
 | Whisper small (Systran weights) | MIT | https://huggingface.co/Systran/faster-whisper-small |
 | Pocket TTS | MIT | https://github.com/kyutai-labs/pocket-tts |
+| Silero VAD v5 (voice activity detection) | MIT | https://github.com/snakers4/silero-vad |
 | Matxa-TTS v2 Catalan (BSC / Aina project) | GPL-3.0 (model card) | https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes |
 | Matxa training data: FestCat / OpenSLR 69 (Catalan) | CC BY-SA 3.0 / CC BY-SA 4.0, attribution required | https://huggingface.co/datasets/projecte-aina/festcat_trimmed_denoised ; https://huggingface.co/datasets/projecte-aina/openslr-slr69-ca-trimmed-denoised |
 | PyTorch / SciPy | BSD-3-Clause and other permissive/bundled notices | https://pytorch.org ; https://scipy.org |
@@ -86,6 +87,7 @@ Modelos y sus licencias: ver `MODELS.md` (Kyutai, Pocket TTS; inferencekey, ajus
 | PyAV (av), protobuf, flatbuffers | BSD-3-Clause, BSD-3-Clause, Apache-2.0 | https://pypi.org |
 | Whisper small (pesos de Systran) | MIT | https://huggingface.co/Systran/faster-whisper-small |
 | Pocket TTS | MIT | https://github.com/kyutai-labs/pocket-tts |
+| Silero VAD v5 (detección de voz) | MIT | https://github.com/snakers4/silero-vad |
 | Matxa-TTS v2 catalán (BSC / proyecto Aina) | GPL-3.0 (ficha del modelo) | https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes |
 | Datos de entrenamiento de Matxa: FestCat / OpenSLR 69 (catalán) | CC BY-SA 3.0 / CC BY-SA 4.0, con atribución | https://huggingface.co/datasets/projecte-aina/festcat_trimmed_denoised ; https://huggingface.co/datasets/projecte-aina/openslr-slr69-ca-trimmed-denoised |
 | PyTorch, SciPy | BSD-3-Clause y otras permisivas | https://pytorch.org, https://scipy.org |

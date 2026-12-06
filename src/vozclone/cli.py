@@ -70,8 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def authorized_reference(args):
-    examples = Path(__file__).resolve().parents[2] / "voces_ejemplo"
-    library = VoiceLibrary(args.datos, examples)
+    from vozclone.examples import examples_dir
+
+    library = VoiceLibrary(args.datos, examples_dir())
     voice_id = args.voz or library.id_for_reference(args.ref)
     reference, _ = library.reference_for_use(voice_id)
     if reference is None:  # voz fija catalana: se usa el motor Matxa, no Pocket TTS
@@ -126,14 +127,16 @@ def run_vc(args: argparse.Namespace) -> None:
     source = load_audio(args.entrada)
 
     start = time.perf_counter()
-    if args.texto:
-        text = args.texto
+    if args.texto is not None:
+        text = args.texto.strip()
     else:
         from vozclone.engines.whisper import WhisperTranscriber
 
         # Con una voz catalana, el audio de entrada se entiende como catalán.
         text = close_sentence(WhisperTranscriber().transcribe(source, language="ca" if reference is None else "es"))
     transcribed = time.perf_counter()
+    if not text.strip(",;:.- "):  # antes de cargar ningún motor
+        raise SystemExit("No se detectó habla en el audio de entrada (o el texto está vacío); no hay nada que sintetizar.")
     if len(text) > 12_000:
         raise ValueError("El texto supera 12.000 caracteres; divide el trabajo.")
     print(f"texto: {text}")
@@ -163,7 +166,16 @@ def run_web(args: argparse.Namespace) -> None:
 
     from vozclone.web.app import build_services, create_app
 
-    examples = Path(__file__).resolve().parents[2] / "voces_ejemplo"
+    from vozclone.storage import InstanceInUse, exclusive_instance
+
+    try:  # se conservan hasta salir: el sistema los libera aunque el proceso muera
+        _held = [exclusive_instance(folder / ".vozclone-web.lock") for folder in dict.fromkeys((args.salidas, args.datos))]
+    except InstanceInUse:
+        raise SystemExit("Ya hay otra instancia de «voz web» usando estas carpetas de datos o de salidas. "
+                         "Ciérrala antes de abrir otra: dos servidores sobre las mismas carpetas se pisarían el historial.")
+    from vozclone.examples import examples_dir
+
+    examples = examples_dir()
     app = create_app(build_services(args.datos, args.salidas, examples))
     url = f"http://127.0.0.1:{args.puerto}"
     print(f"Interfaz en {url} (solo accesible desde este ordenador). Ctrl+C para salir.")

@@ -36,7 +36,7 @@ from vozclone.engines.catalog import engine_manifest
 from vozclone.ingest import build_reference, clip_report
 from vozclone.jobs import JobQueue, QueueFull, PersistenceError
 from vozclone.pipeline import post, render_script
-from vozclone.voices import GENDERS, ConsentError, VoiceLibrary, VoiceNotFound
+from vozclone.voices import GENDERS, ConsentError, RevocationIncomplete, VoiceLibrary, VoiceNotFound
 from vozclone.web.limits import RequestLimitsMiddleware
 from vozclone.storage import atomic_json
 
@@ -111,6 +111,7 @@ class NewVoice(BaseModel):
     note: str = ""
     source: str = Field(min_length=3, max_length=300)
     transcript: str = ""
+    denoise: bool = False  # reducción conservadora de ruido estacionario antes de guardar la referencia
     clips: list[ClipChoice] = Field(min_length=1, max_length=MAX_STORED_CLIPS)
 
 
@@ -257,21 +258,33 @@ def create_app(services: Services) -> FastAPI:
         voice = svc.library.get(voice_id)
         if not voice.usable:
             raise ConsentError(f"No se puede usar «{voice.name}»: {voice.state[1]}")
+        if voice.engine != "pocket" or not voice.reference_path.is_file():
+            # Las voces fijas de Matxa no tienen audio de referencia: no hay nada que servir.
+            raise HTTPException(404, f"«{voice.name}» es una voz fija del modelo: no tiene audio de referencia.")
         return FileResponse(voice.reference_path)
 
     @app.post("/api/voices")
     def create_voice(body: NewVoice):
         if body.gender not in GENDERS:
             raise HTTPException(400, "El tipo de voz debe ser «f» o «m».")
+        chosen: list[ClipChoice] = []
+        for choice in body.clips:  # una muestra repetida cuenta una vez, en su primera posición y con su primera elección
+            if all(choice.id != kept.id for kept in chosen):
+                chosen.append(choice)
         clips = []
-        for choice in body.clips:
-            if choice.id not in svc.clips:
-                raise HTTPException(400, "Una de las muestras ya no está cargada. Vuelve a subirla.")
-            clips.append((svc.clips[choice.id].audio(), choice.trim))
-        audio, warnings = build_reference(clips)
+        with svc.clips_lock:  # la misma cerradura que borra muestras: no se puede quitar una entre la comprobación y la lectura
+            for choice in chosen:
+                stored = svc.clips.get(choice.id)
+                if stored is None:
+                    raise HTTPException(400, "Una de las muestras ya no está cargada. Vuelve a subirla.")
+                try:
+                    clips.append((stored.audio(), choice.trim))
+                except OSError as error:
+                    raise HTTPException(400, "Una de las muestras ya no se puede leer. Vuelve a subirla.") from error
+        audio, warnings = build_reference(clips, denoise=body.denoise)
         voice = svc.library.create_draft(name=body.name, gender=body.gender, language=body.language, note=body.note,
                                          source=body.source, reference=audio, transcript=body.transcript)
-        for choice in body.clips:
+        for choice in chosen:
             drop_clip(choice.id)
         return {"voice": voice.public(), "warnings": warnings, "seconds": round(audio.duration, 1)}
 
@@ -301,29 +314,159 @@ def create_app(services: Services) -> FastAPI:
 
     @app.post("/api/voices/{voice_id}/revoke")
     def revoke(voice_id: str):
-        voice = svc.library.revoke(voice_id)
+        problem = None
+        try:
+            voice = svc.library.revoke(voice_id)
+        except RevocationIncomplete as error:
+            voice, problem = error.voice, error  # ya está revocada: se limpia todo lo demás y luego se avisa
         purge_voice_artifacts(voice_id)
+        if problem:
+            raise HTTPException(500, "Voz revocada, pero algún paso falló (registro de auditoría o borrado de archivos); "
+                                     f"vuelve a intentar la revocación. Detalle: {problem}")
         return voice.public()
+
+    index_lock = threading.RLock()
+    index_path = svc.outputs / "_voces.json"
+
+    class IndexUnreadable(Exception):
+        pass
+
+    def parse_index() -> dict:
+        """El índice, `{}` si todavía no existe. Un archivo que existe pero no se puede leer NO es un índice vacío."""
+        try:
+            text = index_path.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return {}
+        except OSError as error:
+            raise IndexUnreadable(str(error)) from error
+        try:
+            data = json.loads(text)
+        except ValueError as error:
+            raise IndexUnreadable(str(error)) from error
+        if not isinstance(data, dict) or any(not isinstance(v, list) for v in data.values()):
+            raise IndexUnreadable("estructura inesperada")
+        return data
+
+    def recover_index() -> dict:
+        """Reconstruye el índice desde el registro de auditoría y el historial; el archivo dañado se conserva aparte."""
+        with index_lock:
+            try:
+                return parse_index()  # otro hilo ya lo recuperó
+            except IndexUnreadable:
+                pass
+            rebuilt: dict[str, list[str]] = {}
+            for voice_id, job_id in svc.library.audit.exports():
+                name = f"{job_id}.wav"
+                if OUTPUT_NAME.fullmatch(name) and (svc.outputs / name).is_file():
+                    rebuilt.setdefault(voice_id, []).append(name)
+            if index_path.exists():
+                # Se COPIA, no se mueve: el archivo dañado sigue en su sitio (y por tanto sigue bloqueando) hasta que
+                # el índice nuevo está escrito; si esa escritura falla, no queda un «no existe» que parezca índice vacío.
+                shutil.copy2(index_path, index_path.with_name(f"_voces.json.danado-{int(time.time())}"))
+            atomic_json(index_path, rebuilt)
+            return rebuilt
+
+    def read_index() -> dict:
+        with index_lock:
+            try:
+                return parse_index()
+            except IndexUnreadable:
+                return recover_index()
+
+    def index_add(voice_id: str, name: str) -> None:
+        """Cada audio exportado queda asociado a su voz aunque el historial lo olvide."""
+        with index_lock:
+            data = read_index()
+            names = data.setdefault(voice_id, [])
+            if name not in names:
+                names.append(name)
+                atomic_json(index_path, data)
+
+    def index_names(voice_id: str) -> list[str]:
+        with index_lock:
+            return [n for n in read_index().get(voice_id, []) if isinstance(n, str)]
+
+    def index_add_many(voice_id: str, names: list[str]) -> None:
+        with index_lock:
+            data = read_index()
+            known = data.setdefault(voice_id, [])
+            fresh = [n for n in names if n not in known]
+            if fresh:
+                known.extend(fresh)
+                atomic_json(index_path, data)
+
+    def pending_revocation(name: str) -> bool:
+        """True si el audio figura en el índice de una voz revocada o borrada: no se sirve aunque siga en disco."""
+        try:
+            index = read_index()
+        except Exception:
+            return True  # sin poder saber de quién es el audio, no se sirve
+        for voice_id, names in index.items():
+            if name in names:
+                try:
+                    return bool((svc.library.get(voice_id).consent or {}).get("revoked"))
+                except Exception:
+                    return True
+        return False
+
+    def index_forget(name: str) -> None:
+        with index_lock:
+            data = read_index()
+            changed = False
+            for names in data.values():
+                if name in names:
+                    names.remove(name)
+                    changed = True
+            if changed:
+                atomic_json(index_path, {k: v for k, v in data.items() if v})
+
+    def partial_folders(voice_id: str) -> list[Path]:
+        """Fragmentos de síntesis interrumpidas de esa voz (carpetas de `_partials`)."""
+        found = []
+        for manifest in (svc.outputs / "_partials").glob("*/progress.json"):
+            try:
+                context = json.loads(json.loads(manifest.read_text(encoding="utf-8"))["context"])
+                if context.get("voice_id") == voice_id:
+                    found.append(manifest.parent)
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        return found
 
     def purge_voice_artifacts(voice_id: str):
         svc.jobs.cancel_voice(voice_id)
         # A running engine owns its lock; invalidate its voice at release, without blocking revocation.
         svc.engines.invalidate_voice()
         # Los audios ya exportados con esa voz también son material derivado: se borran y salen del historial.
-        for name in svc.jobs.purge_voice(voice_id):
+        # El rastro (índice e historial) solo se quita DESPUÉS de confirmar que el archivo ya no existe: si el
+        # borrado falla, el archivo sigue registrado, no se sirve y un nuevo intento lo vuelve a buscar.
+        index_add_many(voice_id, svc.jobs.voice_files(voice_id))
+        failures: list[str] = []
+        for name in index_names(voice_id):
             if OUTPUT_NAME.fullmatch(name):
-                (svc.outputs / name).unlink(missing_ok=True)
-        for manifest in (svc.outputs / "_partials").glob("*/progress.json"):
+                try:
+                    (svc.outputs / name).unlink(missing_ok=True)
+                except OSError as error:
+                    failures.append(f"{name}: {error}")
+                    continue
+            index_forget(name)
+        for folder in partial_folders(voice_id):
             try:
-                context = json.loads(json.loads(manifest.read_text(encoding="utf-8"))["context"])
-                if context.get("voice_id") == voice_id:
-                    shutil.rmtree(manifest.parent)
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
+                shutil.rmtree(folder)
+            except OSError as error:
+                failures.append(f"{folder.name}: {error}")
+        if failures:
+            raise HTTPException(500, "Voz revocada, pero no se pudieron borrar todos sus audios derivados "
+                                     f"({len(failures)}); vuelve a intentar la revocación. Detalle: {failures[0]}")
+        svc.jobs.purge_voice(voice_id)
 
     @app.delete("/api/voices/{voice_id}")
     def delete_voice(voice_id: str):
-        svc.library.delete(voice_id)
+        try:
+            svc.library.delete(voice_id)
+        except VoiceNotFound:
+            # La ficha ya se borró en un intento anterior cuya limpieza falló: se reintenta solo la limpieza.
+            if not (index_names(voice_id) or svc.jobs.voice_files(voice_id) or partial_folders(voice_id)):
+                raise
         purge_voice_artifacts(voice_id)
         return {"ok": True}
 
@@ -423,7 +566,11 @@ def create_app(services: Services) -> FastAPI:
             audio = post(audio, body.post.model_dump())
             with svc.library.export_guard(body.voice):
                 job.check()
-                path = export_audio(audio, svc.outputs / f"{job.id}.wav", overwrite=True)
+                name = f"{job.id}.wav"
+                # Primero la asociación voz → audio y después el WAV: si el registro falla, el trabajo termina
+                # en error SIN haber publicado un archivo que la revocación no sabría encontrar.
+                index_add(voice.id, name)
+                path = export_audio(audio, svc.outputs / name, overwrite=True)
                 svc.library.audit.record("generation.exported", voice_id=voice.id, job_id=job.id,
                                          model=model, parameters=job.meta,
                                          hardware=hardware_key(), characters=sum(map(len, body.blocks)),
@@ -489,13 +636,16 @@ def create_app(services: Services) -> FastAPI:
 
     @app.delete("/api/history")
     def clear_history():
-        svc.jobs.clear_history()
+        try:
+            svc.jobs.clear_history()
+        except (OSError, ValueError, TypeError) as error:
+            raise HTTPException(500, f"No se pudo borrar el historial; sigue como estaba. Detalle: {error}") from error
         return {"ok": True}
 
     # --- resultados --------------------------------------------------------
     @app.get("/api/outputs/{name}")
     def output(name: str):
-        if not OUTPUT_NAME.fullmatch(name) or not (svc.outputs / name).is_file():
+        if not OUTPUT_NAME.fullmatch(name) or not (svc.outputs / name).is_file() or pending_revocation(name):
             raise HTTPException(404, "Ese audio no existe.")
         return FileResponse(svc.outputs / name, media_type="audio/wav", filename=name)
 
@@ -504,6 +654,7 @@ def create_app(services: Services) -> FastAPI:
         if not OUTPUT_NAME.fullmatch(name):
             raise HTTPException(404, "Ese audio no existe.")
         (svc.outputs / name).unlink(missing_ok=True)
+        index_forget(name)
         return {"ok": True}
 
     return app
@@ -555,7 +706,11 @@ def build_services(data_dir: Path, outputs_dir: Path, examples_dir: Path | None,
             if not isinstance(meta.get("name"), str) or not isinstance(meta.get("samples_bytes"), int) or meta["samples_bytes"] <= 0:
                 continue
             clips[path.stem] = StoredClip(meta["name"], path.with_suffix(".wav"), meta["samples_bytes"])
-        except (OSError, ValueError, TypeError):
-            continue
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue  # una muestra dañada se descarta; el resto de la biblioteca arranca igual
+    jobs = JobQueue(outputs_dir / "historial.json")
+    # La limpieza de muestras antiguas ya pasó: una transcripción interrumpida cuya muestra se borró no se puede reanudar.
+    jobs.drop_resume(lambda request: any(c not in clips for c in request.get("clip_ids") or []),
+                     "La muestra ya no está disponible; vuelve a subir el audio.")
     return Services(library=VoiceLibrary(data_dir, examples_dir), engines=Engines(tts_factory, stt_factory),
-                    jobs=JobQueue(outputs_dir / "historial.json"), outputs=outputs_dir, clips=clips)
+                    jobs=jobs, outputs=outputs_dir, clips=clips)

@@ -163,9 +163,38 @@ class JobQueue:
             return copy.deepcopy(list(latest.values()))
 
     def clear_history(self) -> None:
+        """Vacía el historial y los trabajos terminados (con sus guiones). Si no se puede guardar, no hace nada y avisa."""
         with self._lock:
+            old_history, old_jobs = self._history, dict(self._jobs)
             self._history = []
-            self._persist()
+            for key in [k for k, j in self._jobs.items() if j.state in TERMINAL]:
+                del self._jobs[key]
+            try:
+                if self._history_path:
+                    atomic_json(self._history_path, [])
+                self._write_state()
+            except BaseException:
+                self._history, self._jobs = old_history, old_jobs
+                try:  # si la mitad llegó a escribirse, se devuelve a su estado anterior
+                    if self._history_path:
+                        atomic_json(self._history_path, self._history)
+                except Exception:
+                    pass
+                raise
+
+    def drop_resume(self, predicate: Callable[[dict], bool], reason: str) -> None:
+        """Quita la opción de reanudar a los trabajos cuya petición cumple `predicate` (p. ej. su muestra ya no existe)."""
+        with self._lock:
+            changed = False
+            for job in self._jobs.values():
+                if job.request is not None and job.state in TERMINAL and predicate(job.request):
+                    job.request, job.detail, changed = None, reason, True
+            for entry in self._history:
+                job = self._jobs.get(entry.get("id"))
+                if job is not None and job.request is None and entry.get("resumable"):
+                    entry["resumable"], entry["detail"] = False, reason
+            if changed:
+                self._persist()
 
     def _persist(self) -> None:
         try:
@@ -177,15 +206,26 @@ class JobQueue:
             # Persistence errors are observable; they must never kill the worker.
             self.persistence_error = str(error)
 
+    def _write_state(self) -> None:
+        if self._state_path:
+            records = [dict(job.public(), request=job.request) for job in self._jobs.values() if job.request is not None]
+            atomic_json(self._state_path, records)
+
     def _persist_state(self) -> bool:
         try:
-            if self._state_path:
-                records = [dict(job.public(), request=job.request) for job in self._jobs.values() if job.request is not None]
-                atomic_json(self._state_path, records)
+            self._write_state()
             return True
         except (OSError, ValueError, TypeError) as error:
             self.persistence_error = str(error)
             return False
+
+    def voice_files(self, voice_id: str) -> list[str]:
+        """Audios de los trabajos terminados de una voz, sin tocar el historial."""
+        with self._lock:
+            entries = list(self._history) + [{"meta": j.meta, "state": j.state, "result": j.result} for j in self._jobs.values()]
+        return list(dict.fromkeys(
+            e["result"]["file"] for e in entries
+            if (e.get("meta") or {}).get("voice_id") == voice_id and e.get("state") in TERMINAL and (e.get("result") or {}).get("file")))
 
     def purge_voice(self, voice_id: str) -> list[str]:
         """Quita del historial los trabajos terminados de una voz y devuelve los audios que generaron."""
@@ -247,8 +287,12 @@ class JobQueue:
             except Exception as error:  # el trabajo no debe tumbar el hilo
                 job.state, job.error = "error", str(error) or error.__class__.__name__
             job.finished = time.time()
+            if job.state == "terminado":
+                job.request = None  # no es reanudable: el guion no se conserva en disco
             entry = job.public()
             entry["detail"] = job.detail
+            if isinstance(entry.get("result"), dict) and "texts" in entry["result"]:
+                entry["result"] = {k: v for k, v in entry["result"].items() if k != "texts"}  # el texto reconocido no se archiva
             with self._lock:
                 self._history = (self._history + [entry])[-self._keep:]
                 self._persist()

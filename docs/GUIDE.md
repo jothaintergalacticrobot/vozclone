@@ -30,12 +30,17 @@ This is transcription plus resynthesis: the words are kept, the original intonat
 
 Follow the [consent guide](CONSENT.md). In short: *Prepare voice* (upload clean samples of one person) → *My voices* → *Register consent*.
 
+While preparing a voice, each sample shows how many seconds contain speech; samples with little or no speech get a warning, and silences at the start and end are trimmed to where you speak. *Reduce background noise* is optional and off by default: it attenuates constant noise (hiss, hum) by at most 15 dB and needs at least 0.3 s without speech in the sample to measure it. Listen to the result: heavy cleaning can leave artefacts.
+
+**Catalan:** pick *Català* in the *Language* selector of the studio to use the built-in voice *Català · veu 50*. It does not need a consent record and it does not clone; numbers are read aloud (a time such as `10:30` is read as two numbers, «deu trenta»; write it in words, and also ordinals such as `1r`, which are rejected).
+
 ## 5. Command line
 
 ```sh
 uv run --locked voz tts --texto "Hola." --voz ejemplo-mujer --modelo castellano --salida salidas/hola.wav
 uv run --locked voz vc --entrada audio.wav --voz ejemplo-hombre --salida salidas/vc.wav
 uv run --locked voz vc --entrada audio.wav --voz ejemplo-hombre --texto "texto corregido a mano" --salida salidas/vc.wav
+uv run --locked voz tts --texto "Bon dia, són les 9 del matí." --voz catala-50 --salida salidas/bondia.wav
 uv run --locked voz web --puerto 8765 --no-abrir
 ```
 
@@ -87,12 +92,17 @@ Es transcripción más resíntesis: se conservan las palabras, no la entonación
 
 Sigue la [guía de consentimiento](CONSENT.md). Resumen: *Preparar voz* (sube muestras limpias de una sola persona) → *Mis voces* → *Registrar consentimiento*.
 
+Al preparar una voz, cada muestra indica cuántos segundos contienen voz; las muestras con poca voz o sin ella reciben un aviso, y los silencios del principio y del final se recortan según dónde hablas. *Reducir el ruido de fondo* es opcional y está desactivado por defecto: atenúa ruido constante (siseo, zumbido) como mucho 15 dB y necesita al menos 0,3 s sin voz en la muestra para medirlo. Escucha el resultado: una limpieza fuerte puede dejar artefactos.
+
+**Catalán:** elige *Català* en el selector *Lengua* del estudio para usar la voz incluida *Català · veu 50*. No necesita registro de consentimiento y no clona; los números se leen en voz alta (una hora como `10:30` se lee como dos números, «deu trenta»; escríbela con letras, y también los ordinales como `1r`, que se rechazan).
+
 ## 5. Línea de órdenes
 
 ```sh
 uv run --locked voz tts --texto "Hola." --voz ejemplo-mujer --modelo castellano --salida salidas/hola.wav
 uv run --locked voz vc --entrada audio.wav --voz ejemplo-hombre --salida salidas/vc.wav
 uv run --locked voz vc --entrada audio.wav --voz ejemplo-hombre --texto "texto corregido a mano" --salida salidas/vc.wav
+uv run --locked voz tts --texto "Bon dia, són les 9 del matí." --voz catala-50 --salida salidas/bondia.wav
 uv run --locked voz web --puerto 8765 --no-abrir
 ```
 

@@ -35,6 +35,10 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/vozclone"]
 
+# Las dos voces de ejemplo (CC BY 3.0) viajan dentro de la rueda: sin ellas, una instalación normal no las encuentra.
+[tool.hatch.build.targets.wheel.force-include]
+"voces_ejemplo" = "vozclone/voces_ejemplo"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

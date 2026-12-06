@@ -27,7 +27,7 @@ def text_chunks(text: str, maximum: int = MAX_SEGMENT_CHARS) -> list[str]:
         # cada trozo se sintetiza por separado y no debe terminar con entonación de final a mitad de frase.
         cut = 0
         for marks in (".!?…", ";:,"):
-            found = max((i for i, c in enumerate(window) if c in marks and i >= maximum // 3), default=-1)
+            found = max((i for i, c in enumerate(window[:maximum]) if c in marks and i >= maximum // 3), default=-1)
             if found >= 0:
                 cut = found + 1
                 break

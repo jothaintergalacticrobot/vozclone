@@ -124,7 +124,7 @@ const EN = {
 'Se pronuncia como…': 'Pronounced as…', 'Guardar': 'Save',
 'Antes de generar, cada palabra de la lista se sustituye por cómo la escribes aquí (sin distinguir mayúsculas). Escribe la pronunciación tal como se lee, por ejemplo «Kyutai» → «Kiútai». Se guarda en este navegador.': 'Before generating, each word in the list is replaced by how you write it here (case-insensitive). Write the pronunciation as it is read, for example “Kyutai” → “Kiútai”. It is saved in this browser.',
 'Borrar historial': 'Clear history', 'Aquí aparecerán los trabajos que hagas.': 'The jobs you run will appear here.',
-'¿Borrar el historial? Los audios generados se quedan en la carpeta de salidas.': 'Clear the history? Generated audio files stay in the output folder.',
+'¿Borrar el historial? También se borran los guiones guardados de los trabajos que se podían reanudar. Los audios generados se quedan en la carpeta de salidas.': 'Clear the history? The saved scripts of jobs that could be resumed are erased too. Generated audio files stay in the output folder.',
 'síntesis': 'synthesis', 'transcripción': 'transcription', 'terminado': 'finished', 'error': 'error', 'cancelado': 'cancelled', 'en cola': 'queued',
 'En cola': 'Queued', 'Generando': 'Generating', 'síntesis (': 'synthesis (', 'Exportación de audio': 'Audio export',
 'WAV mono, 48 kHz, 24 bits (única salida de audio)': 'Mono WAV, 48 kHz, 24-bit (the only audio output)',
@@ -215,6 +215,12 @@ const EN = {
 'Matxa-TTS v2 · catalán': 'Matxa-TTS v2 · Catalan', 'catalán': 'Catalan', 'rápido': 'fast', 'calidad': 'quality',
 'La voz catalana no usa este perfil.': 'The Catalan voice does not use this profile.',
 'Hola, aquesta és una prova de referència.': 'Hello, this is a reference test.',
+'No se pudo guardar el proyecto: el navegador rechazó el guardado (¿almacenamiento lleno?). Copia tu guion para no perderlo.': 'The project could not be saved: the browser refused to store it (storage full?). Copy your script so you do not lose it.',
+// ---- Voice activity detection and noise reduction
+'Reducir el ruido de fondo': 'Reduce background noise',
+'Reducción conservadora de ruido constante (siseo, zumbidos). Escucha el resultado: una limpieza fuerte puede dejar artefactos.': 'Conservative reduction of constant noise (hiss, hum). Listen to the result: heavy cleaning can leave artefacts.',
+'poca voz': 'little speech',
+'Se ha reducido el ruido de fondo. Escucha la referencia: una limpieza fuerte puede dejar artefactos.': 'Background noise was reduced. Listen to the reference: heavy cleaning can leave artefacts.',
 };
 // ---- Català: llengua natural, no calcs. La clau és el text font en castellà.
 const CA = {
@@ -438,7 +444,7 @@ const CA = {
 "Antes de generar, cada palabra de la lista se sustituye por cómo la escribes aquí (sin distinguir mayúsculas). Escribe la pronunciación tal como se lee, por ejemplo «Kyutai» → «Kiútai». Se guarda en este navegador.": "Abans de generar, cada paraula de la llista se substitueix pel que escrius aquí (sense distingir majúscules i minúscules). Escriu la pronunciació tal com es llegeix, per exemple «Kyutai» → «Kiútai». Es desa en aquest navegador.",
 "Borrar historial": "Esborrar l’historial",
 "Aquí aparecerán los trabajos que hagas.": "Aquí apareixeran les tasques que facis.",
-"¿Borrar el historial? Los audios generados se quedan en la carpeta de salidas.": "Vols esborrar l’historial? Els àudios generats es queden a la carpeta de sortides.",
+"¿Borrar el historial? También se borran los guiones guardados de los trabajos que se podían reanudar. Los audios generados se quedan en la carpeta de salidas.": "Vols esborrar l’historial? També s’esborren els guions desats de les tasques que es podien reprendre. Els àudios generats es queden a la carpeta de sortides.",
 "síntesis": "síntesi",
 "transcripción": "transcripció",
 "terminado": "acabada",
@@ -569,8 +575,18 @@ const CA = {
 "La voz catalana no usa este perfil.": "La veu catalana no fa servir aquest perfil.",
 "catalán": "català",
 "Hola, aquesta és una prova de referència.": "Hola, aquesta és una prova de referència.",
+"Reducir el ruido de fondo": "Reduir el soroll de fons",
+"Reducción conservadora de ruido constante (siseo, zumbidos). Escucha el resultado: una limpieza fuerte puede dejar artefactos.": "Reducció prudent del soroll constant (xiulet, brum). Escolta el resultat: una neteja forta pot deixar artefactes.",
+"poca voz": "poca veu",
+"No se pudo guardar el proyecto: el navegador rechazó el guardado (¿almacenamiento lleno?). Copia tu guion para no perderlo.": "No s’ha pogut desar el projecte: el navegador ha rebutjat el desament (emmagatzematge ple?). Copia el guió per no perdre’l.",
+"Se ha reducido el ruido de fondo. Escucha la referencia: una limpieza fuerte puede dejar artefactos.": "S’ha reduït el soroll de fons. Escolta la referència: una neteja forta pot deixar artefactes.",
 };
 const PAT_EN = [
+[/^(.*?) s(?: \((.*?) s sin silencios\))? · pico (.*) dBFS · SNR ~(.*) dB(?: · (.*) s de voz)?$/, (m) => `${m[1]} s${m[2] ? ` (${m[2]} s without silences)` : ''} · peak ${m[3]} dBFS · SNR ~${m[4]} dB${m[5] ? ` · ${m[5]} s of speech` : ''}`],
+[/^((?:saturada|muy baja|ruido alto|poca voz)(?:, (?:saturada|muy baja|ruido alto|poca voz))+)$/, (m) => m[1].split(', ').map(tr).join(', ')],
+[/^Muestra (\d+): no hay un tramo sin voz para medir el ruido; no se ha reducido\.$/, (m) => `Sample ${m[1]}: there is no speech-free stretch to measure the noise; it was not reduced.`],
+[/^Muestra (\d+): no se detecta voz; revisa que sea una grabación de voz\.$/, (m) => `Sample ${m[1]}: no speech detected; check that it is a voice recording.`],
+[/^Muestra (\d+): solo (\d+) s de (\d+) s contienen voz\.$/, (m) => `Sample ${m[1]}: only ${m[2]} s of ${m[3]} s contain speech.`],
 [/^(.*) · (GPL-3\.0 \(modelo\).*)$/, (m) => `${tr(m[1])} · ${tr(m[2])}`],
 [/^Toma nueva: semilla (\d+)$/, (m) => `New take: seed ${m[1]}`],
 [/^Archivo elegido: (.*)$/, (m) => `File chosen: ${m[1]}`],
@@ -616,6 +632,11 @@ const PAT_EN = [
 [/^\((.+)\)$/, (m) => `(${tr(m[1])})`],
 ];
 const PAT_CA = [
+[/^(.*?) s(?: \((.*?) s sin silencios\))? · pico (.*) dBFS · SNR ~(.*) dB(?: · (.*) s de voz)?$/, (m) => `${m[1]} s${m[2] ? ` (${m[2]} s sense silencis)` : ''} · pic ${m[3]} dBFS · SNR ~${m[4]} dB${m[5] ? ` · ${m[5]} s de veu` : ''}`],
+[/^((?:saturada|muy baja|ruido alto|poca voz)(?:, (?:saturada|muy baja|ruido alto|poca voz))+)$/, (m) => m[1].split(', ').map(tr).join(', ')],
+[/^Muestra (\d+): no hay un tramo sin voz para medir el ruido; no se ha reducido\.$/, (m) => `Mostra ${m[1]}: no hi ha cap tram sense veu per mesurar el soroll; no s’ha reduït.`],
+[/^Muestra (\d+): no se detecta voz; revisa que sea una grabación de voz\.$/, (m) => `Mostra ${m[1]}: no es detecta veu; comprova que sigui una gravació de veu.`],
+[/^Muestra (\d+): solo (\d+) s de (\d+) s contienen voz\.$/, (m) => `Mostra ${m[1]}: només ${m[2]} s de ${m[3]} s contenen veu.`],
 [/^(.*) · (GPL-3\.0 \(modelo\).*)$/, (m) => `${tr(m[1])} · ${tr(m[2])}`],
 [/^Toma nueva: semilla (\d+)$/, (m) => `Presa nova: llavor ${m[1]}`],
 [/^Archivo elegido: (.*)$/, (m) => `Fitxer triat: ${m[1]}`],

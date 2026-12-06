@@ -41,6 +41,15 @@ _CODE_WORDS = ("amapola", "bruma", "cometa", "delta", "enebro", "faro", "glaciar
                "isla", "jazmín", "kiwi", "laurel", "marea", "nogal", "olivo", "pradera")
 
 
+class RevocationIncomplete(Exception):
+    """La voz ya está revocada, pero algún paso de la limpieza o del registro falló: conviene reintentar."""
+
+    def __init__(self, voice, problems):
+        self.voice = voice
+        self.problems = problems
+        super().__init__("; ".join(f"{type(p).__name__}: {p}" for p in problems))
+
+
 class ConsentError(Exception):
     """La voz no se puede usar: falta consentimiento, está caducado o revocado."""
 
@@ -76,6 +85,8 @@ class Voice:
             return "pendiente", "Falta registrar el consentimiento del titular."
         if consent.get("revoked"):
             return "revocado", "El titular ha revocado el consentimiento."
+        if consent.get("audit_pending"):
+            return "pendiente", "No se pudo guardar el registro de auditoría del consentimiento; vuelve a registrarlo."
         if (consent.get("status") != "registrado" or not consent.get("challenge_id")
                 or consent.get("manual_reviewed") is not True or consent.get("review_method") != "manual"):
             return "pendiente", consent.get("reason") or "Falta registrar la revisión manual del consentimiento."
@@ -276,13 +287,24 @@ class VoiceLibrary:
             raise ValueError("Revisa el permiso y confirma que las muestras están autorizadas para el alcance indicado.")
         self._consume_challenge(voice, challenge_id, holder, phrase)
         ok, score = phrase_matches(phrase, phrase_heard)
-        folder = voice.reference_path.parent / "consentimiento"
-        folder.mkdir(exist_ok=True)
+        # Cada alta guarda sus pruebas en su PROPIA carpeta: si algo falla a medias, el consentimiento vigente
+        # sigue apuntando a sus pruebas originales (documento y frase que casan con su hash).
+        revision = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%S}-{secrets.token_hex(3)}"
+        base = voice.reference_path.parent / "consentimiento"
+        folder = base / revision
+        folder.mkdir(parents=True)
         suffix = Path(document_name).suffix.lower()
         suffix = suffix if re.fullmatch(r"\.[a-z0-9]{1,5}", suffix) else ".bin"
-        (folder / f"documento{suffix}").write_bytes(document)
-        export_audio(phrase_audio, folder / "frase.wav", overwrite=True)
+        try:
+            (folder / f"documento{suffix}").write_bytes(document)
+            export_audio(phrase_audio, folder / "frase.wav", overwrite=True)
+        except BaseException:
+            shutil.rmtree(folder, ignore_errors=True)
+            raise
         voice.consent = {
+            "evidence": revision,
+            # La voz no se habilita hasta que el evento de auditoría esté guardado (ver Voice.state).
+            "audit_pending": "consent.registered",
             "holder": holder, "scope": scope, "expires": expires.isoformat(), "revoked": False,
             "challenge_id": challenge_id,
             "manual_reviewed": True, "review_method": "manual",
@@ -291,9 +313,19 @@ class VoiceLibrary:
             "status": "registrado" if ok else "pendiente",
             "reason": None if ok else f"La frase leída no coincide con la pedida o falta el código final (parecido {score:.0%}). Graba de nuevo.",
         }
-        self._save(voice)
+        try:
+            self._save(voice)
+        except BaseException:
+            shutil.rmtree(folder, ignore_errors=True)  # la ficha no cambió: estas pruebas no pertenecen a nadie
+            raise
         self.audit.record("consent.registered", voice_id=voice.id, challenge_id=challenge_id,
                           status=voice.consent["status"], document_sha256=voice.consent["document_sha256"], review_method="manual")
+        voice.consent.pop("audit_pending")
+        self._save(voice)
+        # Con el nuevo consentimiento ya guardado, las pruebas de revisiones anteriores sobran.
+        for old in base.iterdir():
+            if old.name != revision:
+                shutil.rmtree(old, ignore_errors=True) if old.is_dir() else old.unlink(missing_ok=True)
         return voice
 
     @synchronized
@@ -303,16 +335,34 @@ class VoiceLibrary:
             raise ValueError("Esta voz no tiene un consentimiento que revocar.")
         voice.consent["revoked"] = True
         self._save(voice)
-        self.audit.record("consent.revoked", voice_id=voice.id,
-                          document_sha256=voice.consent.get("document_sha256"))
+        # La revocación manda: un fallo del registro de auditoría NO puede impedir la limpieza. Si falla, el
+        # evento queda marcado como pendiente en meta.json y se registra en el siguiente intento.
+        problems: list[Exception] = []
+        try:
+            self.audit.record("consent.revoked", voice_id=voice.id,
+                              document_sha256=voice.consent.get("document_sha256"))
+            if voice.consent.pop("audit_pending", None):
+                self._save(voice)
+        except Exception as error:
+            problems.append(error)
+            voice.consent["audit_pending"] = "consent.revoked"
+            try:
+                self._save(voice)
+            except Exception:
+                pass  # sin poder anotarlo, el error se comunica igualmente y revocar de nuevo lo reintenta
         # Keep the tombstone and document hash; erase audio and derived material.
         for path in voice.reference_path.parent.iterdir():
             if path.name == "meta.json":
                 continue
-            if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
-            else:
-                path.unlink(missing_ok=True)
+            try:
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink(missing_ok=True)
+            except OSError as error:
+                problems.append(error)  # se sigue con el resto; revocar de nuevo reintenta lo que falte
+        if problems:
+            raise RevocationIncomplete(voice, problems)
         return voice
 
     @synchronized
@@ -346,6 +396,9 @@ class VoiceLibrary:
     def id_for_reference(self, path: Path) -> str:
         """Legacy --ref accepts only an existing, authorized library reference."""
         for voice in self.list():
+            # Las voces fijas (Matxa) no tienen archivo de referencia: su `Path()` vacío coincidiría con «.»
+            if voice.engine != "pocket" or not voice.reference_path.is_file():
+                continue
             if voice.reference_path.resolve() == path.resolve():
                 with self.export_guard(voice.id):
                     return voice.id
