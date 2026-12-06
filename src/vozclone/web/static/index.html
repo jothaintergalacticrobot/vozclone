@@ -1,0 +1,598 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eco — Estudio de voz local</title>
+<script src="/i18n.js"></script>
+<meta name="theme-color" content="#15171d">
+<meta name="description" content="Estudio de voz local: texto a voz y voz a voz en tu ordenador, con consentimiento registrado.">
+<style>
+:root{--ink:#eceef4;--muted:#a1a7b6;--line:#343945;--purple:#edb866;--pale:#3a3025;--bg:#15171d;--green:#8dc9ac}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button,input,select,textarea{outline-color:var(--purple)}button{transition:background .16s,box-shadow .16s}button:hover{filter:brightness(.97)}svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}button{color:inherit}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;font-weight:650}h2{font-size:18px;font-weight:650}h3{font-size:16px}small,.small{font-size:13px;color:var(--muted)}.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}.sidebar{background:#222630;border-right:1px solid var(--line);padding:30px 18px 22px;display:flex;flex-direction:column;position:fixed;width:230px;inset:0 auto 0 0;z-index:10}.logo{display:flex;gap:10px;align-items:center;margin:0 12px 39px;font-size:30px;font-weight:720;letter-spacing:-1.6px}.logo .mark{display:flex;gap:3px;align-items:center;height:34px}.mark i{width:4px;background:var(--purple);border-radius:8px;display:block}.tagline{letter-spacing:1.5px;font-size:10px;font-weight:600;color:#a1a7b6;margin-top:-3px}.nav-label{font-size:11px;letter-spacing:1.7px;color:#a1a7b6;margin:0 15px 12px;font-weight:600}.nav{display:flex;flex-direction:column;gap:6px}.nav button{display:flex;gap:12px;align-items:center;border:0;background:transparent;padding:12px 14px;border-radius:8px;text-align:left;color:#a1a7b6;font-size:14px}.nav button.active{background:var(--pale);color:#edb866;font-weight:600}.badge{margin-left:auto;background:#343945;color:#edb866;border-radius:5px;font-size:11px;padding:1px 6px}.nav .divider{height:1px;background:var(--line);margin:17px 12px}.side-bottom{margin-top:auto;padding-top:30px}.hardware{border:1px solid var(--line);border-radius:10px;padding:13px;background:#343945;margin-bottom:18px}.hw-title{font-size:13px;display:flex;align-items:center;gap:8px}.dot{width:6px;height:6px;background:#8dc9ac;border-radius:50%;display:inline-block}.meter{height:4px;background:#343945;border-radius:4px;margin:12px 0 7px}.meter span{display:block;width:31%;height:100%;background:#edb866;border-radius:4px}.profile{display:flex;align-items:center;gap:10px;padding:0 8px}.avatar{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;font-size:12px;font-weight:600;background:#343945;color:#a1a7b6}.main{grid-column:2;min-width:0}.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 38px;background:#222630}.crumb{font-size:13px;color:#a1a7b6;display:flex;gap:14px;align-items:center}.crumb b{color:#eceef4;font-weight:500}.topright{display:flex;gap:20px;align-items:center}.demo{border:1px solid #343945;background:#343945;border-radius:6px;color:#a1a7b6;padding:4px 9px;font-size:11px;font-weight:600}.iconbutton{border:0;background:transparent;padding:7px;display:inline-flex;align-items:center;justify-content:center;color:#a1a7b6}.workspace{max-width:1540px;margin:auto;padding:32px 38px}.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.subtitle{font-size:14px;color:#a1a7b6;margin-top:5px}.actions{display:flex;gap:10px;align-items:center}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #343945;border-radius:7px;background:#222630;padding:9px 14px;font-size:13px;font-weight:550;min-height:38px;white-space:nowrap}.btn svg{width:16px;height:16px}.primary{background:var(--purple);color:white;border-color:var(--purple);box-shadow:0 3px 6px #edb86615}.plain{background:transparent;border:0}.studio-grid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}.card{background:#222630;border:1px solid var(--line);border-radius:11px;overflow:hidden}.editor-head{height:62px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-size:14px;font-weight:550}.editor-head .tabs{display:flex;align-self:stretch;gap:24px}.tabs button{background:none;border:0;padding:0;color:#a1a7b6;position:relative;font-size:13px}.tabs button.selected{color:#edb866}.tabs button.selected:after{content:"";height:2px;position:absolute;bottom:0;left:0;right:0;background:var(--purple)}.toolbar{display:flex;gap:8px;align-items:center;padding:11px 20px;border-bottom:1px solid var(--line);background:#343945}.tool{border:0;background:transparent;font-size:12px;color:#a1a7b6;border-radius:5px;padding:5px 8px;display:flex;align-items:center;gap:6px}.tool svg{width:15px;height:15px}.toolbar .sep{height:17px;width:1px;background:var(--line);margin:0 4px}.blocks{padding:21px 22px 4px}.block{border:1px solid #343945;border-radius:8px;margin-bottom:16px;position:relative}.block.focus{border-color:#a1a7b6;box-shadow:0 0 0 2px #343945}.block-top{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 0}.voicechip{display:flex;align-items:center;gap:7px;font-size:12px;color:#a1a7b6}.voicechip .tinyavatar{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#343945;color:#edb866;font-size:9px}.lang{font-size:10px;color:#a1a7b6;background:#343945;border-radius:3px;padding:1px 5px}.block textarea{display:block;resize:vertical;min-height:100px;border:0;background:transparent;width:100%;padding:14px 16px 10px;font-size:15px;line-height:1.85;color:#eceef4}.block-bottom{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 12px;color:#a1a7b6;font-size:11px}.takes{display:flex;gap:6px}.take{border:1px solid #343945;border-radius:4px;background:#222630;color:#a1a7b6;padding:2px 7px;font-size:10px}.take.active{background:#343945;color:#edb866;border-color:#343945}.addblock{border:1px dashed #343945;border-radius:7px;display:flex;width:calc(100% - 44px);margin:0 22px 20px;align-items:center;justify-content:center;gap:7px;background:#222630;color:#a1a7b6;padding:10px;font-size:12px}.editor-footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a1a7b6}.saved{display:flex;gap:6px;align-items:center}.saved svg{width:13px;height:13px;color:#8dc9ac}.settings{padding:21px}.section-title{font-size:11px;letter-spacing:1.3px;font-weight:600;color:#a1a7b6;margin-bottom:13px}.voice-select{border:1px solid #343945;border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center;margin-bottom:18px;background:#343945}.voice-select .avatar{background:#343945;width:36px;height:36px;color:#edb866}.voice-select select{border:0;background:transparent;width:100%;font-size:13px;font-weight:600;color:#eceef4;appearance:none}.chevron{width:14px;height:14px;color:#a1a7b6}.field{margin-bottom:17px}.field label{display:flex;justify-content:space-between;font-size:12px;color:#a1a7b6;margin-bottom:8px}.select-wrap{position:relative}.select-wrap>svg{position:absolute;right:12px;top:11px;pointer-events:none;width:14px;height:14px;color:#a1a7b6}select{appearance:none}.control{width:100%;border:1px solid #343945;border-radius:6px;padding:9px 30px 9px 11px;background:#222630;color:#a1a7b6;font-size:12px}.splitline{border-top:1px solid var(--line);margin:21px 0}.segment{display:flex;padding:3px;background:#343945;border:1px solid #343945;border-radius:7px;gap:3px}.segment button{width:50%;background:transparent;border:0;border-radius:5px;color:#a1a7b6;font-size:12px;padding:7px}.segment button.on{background:#222630;color:#a1a7b6;box-shadow:0 1px 4px #00000033}.hint{font-size:11px;color:#a1a7b6;margin:8px 0 18px;line-height:1.6}input[type=range]{width:100%;height:4px;accent-color:#edb866;display:block;margin:15px 0}.range-ends{display:flex;justify-content:space-between;font-size:10px;color:#a1a7b6}.toggle-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#a1a7b6;margin:15px 0}.switch{width:29px;height:17px;border-radius:12px;border:0;background:#a1a7b6;padding:2px;display:flex}.switch:after{content:"";width:13px;height:13px;background:#222630;border-radius:50%}.switch.on{background:#edb866;justify-content:flex-end}.settings-footer{padding:16px 20px;background:#343945;border-top:1px solid #343945;font-size:11px;color:#a1a7b6;display:flex;align-items:center;gap:7px}.settings-footer svg{width:14px;height:14px}.timeline{margin-top:22px}.timeline-head{display:flex;justify-content:space-between;align-items:center;padding:16px 21px;border-bottom:1px solid var(--line);font-size:13px}.timeline-head>div{display:flex;gap:10px;align-items:center}.chip{background:#343945;color:#a1a7b6;border-radius:4px;font-size:10px;padding:2px 7px}.wavearea{padding:16px 23px 10px;position:relative}.ruler{display:flex;justify-content:space-between;font-size:9px;color:#a1a7b6;margin-left:32px;margin-bottom:11px}.wave-track{height:66px;background:#343945;border-radius:6px;display:flex;align-items:center;padding:0 10px;gap:3px;position:relative;overflow:hidden;border:1px solid #343945}.wave-track i{flex:1;background:#edb866;border-radius:2px;min-width:2px;opacity:.8}.playhead{position:absolute;left:30%;top:0;bottom:0;width:1px;background:#edb866}.playhead:before{content:"";position:absolute;top:0;left:-4px;border-top:7px solid #edb866;border-left:4px solid transparent;border-right:4px solid transparent}.track-label{font-size:10px;color:#a1a7b6;margin-top:7px}.transport{display:flex;align-items:center;justify-content:space-between;padding:13px 22px 16px}.play-controls{display:flex;align-items:center;gap:17px}.play{height:34px;width:34px;border-radius:50%;background:#edb866;color:white;border:0;display:grid;place-items:center}.play svg{width:15px;height:15px}.time{font-size:11px;color:#a1a7b6;letter-spacing:.5px}.generation{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:18px 0 0;gap:15px}.estimate{font-size:12px;color:#a1a7b6}.estimate strong{font-weight:500;color:#a1a7b6}.generation .btn{padding:11px 21px;font-size:13px}.page-note{font-size:10px;color:#a1a7b6;margin-top:18px;display:flex;gap:5px;align-items:center}.page-note svg{width:12px;height:12px}.hidden{display:none!important}.other-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px}.voicecard{padding:24px}.voicecard .avatar{width:48px;height:48px;margin-bottom:18px;font-size:17px}.voicecard h3{margin-bottom:5px}.voicecard p{font-size:13px;color:#a1a7b6;margin:10px 0 20px}.labelgood{font-size:11px;color:var(--green);background:#343945;padding:4px 7px;border-radius:5px}.content-card{padding:26px;margin-top:24px}.drop{padding:45px 20px;text-align:center;border:1px dashed #a1a7b6;border-radius:10px;background:#343945;cursor:pointer}.drop svg{width:32px;height:32px;color:#edb866;margin-bottom:10px}.drop p{margin:8px 0;font-size:13px;color:#a1a7b6}.flex{display:flex;gap:18px;align-items:center}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}audio{width:100%;margin-top:18px}.empty{padding:65px 20px;text-align:center;color:#a1a7b6}.dict-row{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.dict-row span{flex:1}.text-input{border:1px solid #343945;border-radius:6px;padding:10px 12px;width:100%;font-size:14px}.list-row{padding:17px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:14px}.alert{background:#343945;border:1px solid #343945;padding:14px 16px;border-radius:7px;color:#a1a7b6;font-size:13px;margin:18px 0}.toast{position:fixed;bottom:24px;left:calc(50% + 100px);transform:translateX(-50%);background:#303541;color:#222630;border-radius:9px;padding:12px 20px;box-shadow:0 8px 35px #00000055;font-size:13px;z-index:100;max-width:90vw}.modal-back{position:fixed;inset:0;background:#00000099;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:50;padding:20px}.modal{width:520px;max-width:100%;max-height:90vh;overflow:auto;background:white;border-radius:16px;padding:28px}.modal p{font-size:13px;color:#a1a7b6;margin:10px 0 20px}.modal .field label{font-size:13px}.modal .actions{justify-content:flex-end;margin-top:24px}.check{display:flex;gap:10px;font-size:13px;color:#a1a7b6;margin-top:16px}.check input{accent-color:var(--purple)}.progress{height:5px;background:#343945;border-radius:5px;margin-top:10px}.progress span{display:block;height:100%;width:0;background:var(--purple);border-radius:5px;transition:width .3s}.mobile-menu{display:none}
+@media(min-width:1450px){.workspace{padding:40px 48px}.studio-grid{grid-template-columns:minmax(0,1fr) 310px}.block textarea{min-height:115px}.settings{padding:24px}.topbar{padding:0 48px}}
+@media(max-width:1150px){.sidebar{width:190px;padding:25px 12px}.shell{grid-template-columns:190px 1fr}.workspace{padding:25px}.topbar{padding:0 25px}.studio-grid{grid-template-columns:minmax(0,1fr) 250px;gap:16px}.settings{padding:16px}.logo{margin-bottom:30px}.nav button{padding:12px 10px;font-size:13px}.other-grid{grid-template-columns:1fr 1fr}.page-head{gap:15px}.toolbar{gap:2px;padding:10px}.tool{padding:5px;font-size:11px}}
+@media(max-width:900px){.studio-grid{grid-template-columns:1fr}.settings-card{display:none}.other-grid{grid-template-columns:1fr 1fr}.settings-card.mobile-show{display:block}.topright{gap:8px}.crumb{font-size:11px}.workspace{padding:24px}.page-head .actions .btn{font-size:11px;padding:8px}.grid2{grid-template-columns:1fr}}
+@media(max-width:640px){.sidebar{transform:translateX(-100%);transition:transform .2s;box-shadow:10px 0 30px #0006}.sidebar.open{transform:none;width:230px}.shell{display:block}.main{width:100%}.topbar{padding:0 18px;height:62px}.mobile-menu{display:inline-flex}.crumb>span{display:none}.workspace{padding:22px 16px}.page-head{align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}h1{font-size:26px}.subtitle{font-size:12px}.page-head .actions{margin-top:5px}.other-grid{grid-template-columns:1fr}.toolbar{flex-wrap:wrap}.blocks{padding:16px 12px 0}.block textarea{font-size:14px;min-height:125px}.addblock{margin-left:12px;margin-right:12px;width:calc(100% - 24px)}.editor-head{padding:0 14px}.editor-footer{padding:12px;font-size:10px}.generation{align-items:flex-start;flex-direction:column}.generation .btn{width:100%}.generation .actions{width:100%}.timeline-head{padding:14px;font-size:12px}.transport{padding:12px}.play-controls{gap:10px}.toast{left:50%}.settings-card.mobile-show{display:block}.topright .iconbutton{display:none}.demo{font-size:10px}.content-card{padding:18px}}
+
+/* Keep primary labels readable and secondary text distinct on compact screens. */
+.nav button{font-size:14px}.subtitle{color:#a1a7b6}.tool,.field label,.toggle-row{font-size:14px;color:#a1a7b6}.control,.segment button{font-size:14px;color:#eceef4}.voice-select select{font-size:14px}.voicechip{font-size:13px;color:#a1a7b6}.block textarea{color:#eceef4}.hint{font-size:12px;color:#a1a7b6}.section-title{font-size:12px;color:#a1a7b6}.editor-head{font-size:15px}.tabs button{font-size:14px}.timeline-head{font-size:14px}.track-label{font-size:12px}.editor-footer{font-size:12px}.page-note{font-size:12px;color:#a1a7b6}.estimate{font-size:13px}.block-bottom{font-size:12px}.chip{font-size:11px}.range-ends{font-size:11px}.btn{font-size:14px}.settings-footer{font-size:12px;color:#a1a7b6}.take{font-size:12px}.hardware small{color:#a1a7b6}.demo{color:#a1a7b6}.card{box-shadow:0 2px 6px #00000010}
+
+/* Grafito nocturno: semantic dark surfaces and warm amber interaction states. */
+:root{color-scheme:dark;--ink:#eceef4;--muted:#a1a7b6;--line:#343945;--purple:#edb866;--pale:#3a3025;--bg:#15171d;--green:#8dc9ac}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#1b1e26}.topbar{background:#1b1e26}.card{background:#222630;box-shadow:0 6px 24px #00000012}
+.logo{color:#f5f6fa}.logo .mark i{background:var(--purple)}.tagline,.nav-label{color:#a1a7b6}
+.nav button{color:#aeb4c2}.nav button.active{background:#3a3025;color:#f2c67f}.nav button:hover{background:#282c36}.nav button.active:hover{background:#443728}
+.badge{background:#4b3b27;color:#f2c67f}.avatar{background:#34323a;color:#edc382}.profile{color:#dce0e9}
+.hardware{background:#20242d}.meter{background:#373d49}.meter span{background:#edb866}.hardware small{color:#a1a7b6}
+.crumb{color:#929bab}.crumb b{color:#d3d8e3}.iconbutton{color:#aab1bf}.iconbutton:hover{color:#f1c782;background:#ffffff06}
+.demo{background:#302b24;border-color:#51422e;color:#edc382}
+.btn{background:#2b303b;border-color:#444b59;color:#e5e9f1}.btn:hover{background:#343b49;filter:none}
+.primary{background:#edb866;border-color:#edb866;color:#201b13;box-shadow:0 3px 12px #edb8660a}.primary:hover{background:#f4c985;border-color:#f4c985}
+.plain{background:transparent}.subtitle{color:#a1a7b6}.toolbar{background:#20242d}.tool{color:#b4bac8}.tool:hover{background:#303642;color:#edc382}
+.tabs button{color:#a1a7b6}.tabs button.selected{color:#edc382}.tabs button.selected:after{background:#edb866}
+.block{background:#242933;border-color:#3a414f}.block.focus{border-color:#9c7944;box-shadow:0 0 0 2px #edb8660a}.block textarea{color:#e1e5ed}
+.voicechip{color:#d3bd9e}.voicechip .tinyavatar{background:#443725;color:#f1c782}.lang{background:#303643;color:#b1bac9}
+.block-bottom{color:#a1a7b6}.take{background:#2a303b;color:#b2baca;border-color:#424957}.take.active{background:#3a3025;color:#edc382;border-color:#695135}
+.chip{background:#3a3025;color:#edc382}.addblock{background:#20242d;color:#c4b197;border-color:#514939}.addblock:hover{background:#2b2926}
+.editor-footer{color:#a1a7b6}.saved svg{color:#8dc9ac}.text-input{background:#1b2029;border-color:#444b59;color:#eceef4}
+.voice-select{background:#292e39;border-color:#424957}.voice-select .avatar{background:#473924;color:#edc382}.voice-select select{color:#eceef4}
+.section-title{color:#b4bac8}.field label,.toggle-row{color:#bec5d2}.control{background:#1e232c;color:#e1e5ed;border-color:#424957}
+.select-wrap>svg,.chevron{color:#a1a7b6}select option{background:#222630;color:#eceef4}.segment{background:#191d25;border-color:#343b48}
+.segment button{color:#a1a7b6}.segment button.on{background:#584225;color:#ffdfa8;box-shadow:none}.hint{color:#a1a7b6}
+input[type=range]{accent-color:#edb866}.range-ends{color:#a1a7b6}.switch{background:#49515f}.switch:after{background:#e8ecf3}.switch.on{background:#dca754}.switch.on:after{background:#211c15}
+.settings-footer{background:#1f242d;color:#b0b8c7;border-color:#343945}
+.timeline-head{color:#e1e5ed}.wave-track{background:#2c2823;border-color:#493d2d}.wave-track i{background:#edb866;opacity:.85}
+.playhead{background:#ffe0a6}.playhead:before{border-top-color:#ffe0a6}.play{background:#edb866;color:#201b13}.play:hover{background:#f4c985}.track-label,.ruler,.time{color:#a1a7b6}
+.estimate,.estimate strong{color:#c9c1b4}.page-note{color:#a1a7b6}.progress{background:#343945}.progress span{background:#edb866}
+.labelgood{background:#233b32;color:#9ad5b7}.voicecard p{color:#a1a7b6}.drop{background:#1e232c;border-color:#675336}.drop:hover{background:#292a2c}.drop svg{color:#edb866}.drop p{color:#a1a7b6}
+.alert{background:#2d2923;color:#dfc7a2;border-color:#50422f}.empty{color:#a1a7b6}.dict-row{color:#e1e5ed}
+.toast{background:#363d4b;color:#f5f6fa;border:1px solid #596170;box-shadow:0 8px 35px #0005}.modal-back{background:#0009}.modal{background:#222630;border:1px solid #444b59;box-shadow:0 24px 80px #0006}.modal p,.check{color:#b5bdcc}.check input{accent-color:#edb866}
+:focus-visible{outline:2px solid #edb866;outline-offset:3px}textarea::selection,[contenteditable]::selection{background:#735a34;color:#fff4e1}button:disabled{opacity:.5}
+
+.pill{display:inline-block;font-size:11px;padding:4px 8px;border-radius:5px}.pill-ok{color:#9ad5b7;background:#233b32}.pill-warn{color:#edc382;background:#3a3025}.pill-bad{color:#f0a3a3;background:#3d2626}
+.voicecard .actions{margin-top:14px}.list-row textarea{resize:vertical}audio{color-scheme:dark}a.btn{text-decoration:none;color:inherit}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="icon-script" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M8 3v5h5M8 3l9 9M8 12H6m5 4H6M16 3l5 5-7 7-5 1 1-5z"/></symbol>
+<symbol id="icon-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></symbol>
+<symbol id="icon-wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-16v20m5-17v14m4-10v6"/></symbol>
+<symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 5c-3-3-7-2-10-2v16c4-1 7-1 10 2 3-3 6-3 10-2V3c-3 0-7-1-10 2v16"/></symbol>
+<symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="icon-settings" viewBox="0 0 24 24"><path d="m9 3-1 3-3 1-2 4 2 2v4l4 2 3-1 3 1 4-2v-4l2-2-2-4-3-1-1-3z"/><circle cx="12" cy="11" r="3"/></symbol>
+<symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM20 2v4m-2-2h4"/></symbol>
+<symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="icon-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v4m6-4v4m-6 12v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+<symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8a3 3 0 0 1 6 1c0 2-3 2-3 5m0 3h.01"/></symbol>
+<symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5"/></symbol>
+<symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="icon-back" viewBox="0 0 24 24"><path d="M6 4v16m13-16L7 12l12 8z"/></symbol>
+<symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM17 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+</defs></svg>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<div class="logo"><span class="mark"><i style="height:12px"></i><i style="height:25px"></i><i style="height:34px"></i><i style="height:19px"></i><i style="height:10px"></i></span><div>eco<div class="tagline">ESTUDIO DE VOZ</div></div></div>
+<div class="nav-label">ESPACIO DE TRABAJO</div>
+<nav class="nav" aria-label="Navegación principal">
+<button class="active" data-page="studio"><svg><use href="#icon-script"/></svg>Texto a voz</button>
+<button data-page="conversion"><svg><use href="#icon-wave"/></svg>Voz a voz</button>
+<button data-page="voices"><svg><use href="#icon-mic"/></svg>Mis voces<span class="badge" id="voice-count">0</span></button>
+<button data-page="ingest"><svg><use href="#icon-upload"/></svg>Preparar voz</button>
+<div class="divider"></div>
+<button data-page="projects"><svg><use href="#icon-folder"/></svg>Proyectos</button>
+<button data-page="dictionary"><svg><use href="#icon-book"/></svg>Pronunciación</button>
+<button data-page="history"><svg><use href="#icon-clock"/></svg>Historial</button>
+<div class="divider"></div>
+<button data-page="settings"><svg><use href="#icon-settings"/></svg>Configuración</button>
+</nav>
+<div class="side-bottom"><div class="hardware"><div class="hw-title"><svg style="width:15px;height:15px;color:#a1a7b6"><use href="#icon-cpu"/></svg>Este ordenador <span class="demo" style="font-size:9px;margin-left:auto">CPU</span></div><small id="hw-text" style="font-size:10px;display:block;margin-top:10px">Detectando…</small></div><div class="profile"><div class="avatar">TU</div><div style="font-size:12px">Mi espacio<small style="display:block;font-size:10px">Personal · Local</small></div><button class="iconbutton" aria-label="Ayuda" onclick="help()" style="margin-left:auto"><svg><use href="#icon-help"/></svg></button></div></div>
+</aside>
+<main class="main"><div class="nonprofit" role="note" style="background:#2a2417;color:#edb866;border-bottom:1px solid #4a3a1d;padding:6px 14px;font-size:12px;text-align:center">Herramienta sin ánimo de lucro, creada solo para aprender sobre el tema. Aún en desarrollo, pero en principio es una beta funcional.</div><header class="topbar"><div class="crumb"><button class="iconbutton mobile-menu" aria-label="Abrir menú" onclick="document.querySelector('#sidebar').classList.toggle('open')"><svg><use href="#icon-more"/></svg></button><span>Mi espacio</span><span>/</span><b id="breadcrumb">Texto a voz</b></div><div class="topright"><div class="segment" id="lang-seg" role="group" aria-label="Language / Idioma" style="margin-right:10px"><button data-lang="es" onclick="setLang('es')" aria-pressed="false">ES</button><button data-lang="en" onclick="setLang('en')" aria-pressed="false">EN</button></div><span class="demo">SOLO EN ESTE ORDENADOR</span><button class="iconbutton" aria-label="Ayuda del estudio" onclick="help()"><svg><use href="#icon-help"/></svg></button><div class="avatar" style="width:29px;height:29px;font-size:10px">TU</div></div></header>
+<div class="workspace">
+
+<section id="studio" class="page">
+<div class="page-head"><div><h1>Estudio de texto</h1><p class="subtitle">Escribe el guion, elige una voz y genera el audio en tu ordenador.</p></div><div class="actions"><button class="btn" onclick="saveProject()"><svg><use href="#icon-folder"/></svg>Guardar proyecto</button><button class="btn" onclick="exportProject()"><svg><use href="#icon-download"/></svg>Exportar proyecto</button></div></div>
+<div class="studio-grid"><div>
+<div class="card"><div class="editor-head"><span id="project-title" contenteditable="true" role="textbox" aria-label="Nombre del proyecto">Proyecto sin título</span><div class="tabs"><button class="selected" id="blocks-tab" onclick="setEditor(false)">Por bloques</button><button id="full-tab" onclick="setEditor(true)">Texto completo</button></div></div>
+<div class="toolbar"><button class="tool" onclick="insertMark('[pausa 0.5s]')"><svg><use href="#icon-pause"/></svg>Añadir pausa</button><button class="tool" onclick="insertMark('[énfasis]')" title="El motor actual ignora esta marca"><b style="font-family:Georgia">B</b> Énfasis</button><span class="sep"></span><button class="tool" onclick="showPage('dictionary')"><svg><use href="#icon-book"/></svg>Pronunciación</button><button class="iconbutton" style="margin-left:auto" title="Opciones de generación" aria-label="Mostrar opciones de generación" onclick="document.querySelector('.settings-card').classList.toggle('mobile-show')"><svg><use href="#icon-settings"/></svg></button></div>
+<div class="blocks" id="blocks"></div><textarea class="text-input hidden" id="full-editor" aria-label="Guion completo" style="width:calc(100% - 44px);margin:22px;min-height:300px" oninput="syncFull()"></textarea>
+<button class="addblock" onclick="addBlock()"><svg style="width:14px;height:14px"><use href="#icon-plus"/></svg>Añadir bloque</button>
+<div class="editor-footer"><span id="script-stats"></span><span class="saved"><svg><use href="#icon-check"/></svg><span id="saved-status">Guardado en este navegador</span></span></div></div>
+<div class="card timeline"><div class="timeline-head"><div><svg style="width:16px;height:16px;color:#a1a7b6"><use href="#icon-wave"/></svg>Resultado<span class="chip" id="result-chip">Sin generar</span></div><span class="small" style="font-size:10px">Forma de onda del audio generado</span></div><div class="wavearea"><div class="wave-track" id="wave"><div class="playhead" id="playhead"></div></div><div class="track-label" id="track-label">Genera el audio para escucharlo aquí.</div></div><div class="transport"><div class="play-controls"><button class="iconbutton" aria-label="Volver al inicio" onclick="restartAudio()"><svg style="width:13px;height:13px"><use href="#icon-back"/></svg></button><button class="play" id="play" aria-label="Escuchar" onclick="togglePlay()"><svg><use href="#icon-play"/></svg></button><button class="iconbutton" aria-label="Detener" onclick="stopAudio()"><svg style="width:13px;height:13px"><use href="#icon-pause"/></svg></button><span class="time" id="time">00:00 <span style="color:#a1a7b6">/</span> 00:00</span></div><div class="flex" style="gap:10px"><svg style="width:15px;height:15px;color:#a1a7b6"><use href="#icon-volume"/></svg><input aria-label="Volumen" id="volume" type="range" min="0" max="1" step="0.1" value="0.8" style="width:66px" oninput="$('#result-audio').volume=Number(this.value)"></div></div><audio id="result-audio" preload="auto"></audio></div>
+<div class="generation"><div><div class="estimate"><svg style="width:14px;height:14px;margin-right:4px"><use href="#icon-clock"/></svg><strong id="job-label">Listo para generar</strong></div><p style="font-size:10px;color:#a1a7b6;margin-top:5px" id="job-detail">El audio se genera en este ordenador. La primera vez tarda más: descarga y carga el modelo.</p><div class="progress hidden" id="progress"><span></span></div></div><div class="actions"><a class="btn hidden" id="download" href="#" download>Descargar WAV</a><button class="btn hidden" id="cancel" onclick="cancelJob()">Cancelar</button><button class="btn primary" id="generate" onclick="generate()"><svg><use href="#icon-spark"/></svg>Generar audio</button></div></div>
+<div class="page-note"><svg><use href="#icon-lock"/></svg>El guion se guarda en este navegador. El audio se genera aquí y no se envía a ningún servidor.</div>
+</div>
+<aside class="card settings-card"><div class="settings"><div class="section-title">VOZ</div><div class="segment" id="gender-seg" role="group" aria-label="Tipo de voz" style="margin-bottom:12px"><button id="g-f" onclick="setGender('f')">Voz de mujer</button><button id="g-m" onclick="setGender('m')">Voz de hombre</button></div><div class="voice-select"><div class="avatar" id="voice-avatar">?</div><div style="flex:1;min-width:0"><select id="voice" aria-label="Voz del guion" onchange="selectVoice(this.value)"></select><small style="font-size:10px" id="voice-hint"></small></div><svg class="chevron"><use href="#icon-chevron"/></svg></div><div class="field"><label for="language">Idioma</label><div class="select-wrap"><select id="language" class="control"><option value="es-ES">Castellano · España</option><option value="ca-ES" disabled>Català · Próximamente (fase 2)</option></select><svg><use href="#icon-chevron"/></svg></div></div>
+<div class="splitline"></div><div class="section-title">GENERACIÓN</div><div class="field"><label>Perfil de calidad</label><div class="segment"><button id="fast" onclick="setQuality('fast')">Rápido</button><button id="quality" onclick="setQuality('quality')">Calidad</button></div><div class="hint">Rápido usa el modelo pequeño: va unas 3 veces más deprisa, pero puede sonar menos peninsular. Calidad usa el ajuste de castellano.</div></div><div class="field"><label for="seed">Toma (semilla)</label><div style="display:flex;gap:8px"><input id="seed" class="text-input" type="number" min="0" max="2147483647" oninput="state.seed=Number(this.value)||0;store()"><button class="btn" onclick="newTake()" title="Otra toma de la misma frase">Otra toma</button></div><div class="hint">La misma semilla repite la misma toma. Cambiarla da una entonación distinta.</div></div><div class="field"><label for="speed">Velocidad <span id="speed-value">1.0×</span></label><input id="speed" type="range" min="0.6" max="1.5" step="0.1" value="1" disabled><div class="hint">Desactivado: Pocket TTS no permite cambiar la velocidad sin alterar la voz.</div></div><div class="field"><label for="style">Estilo</label><div class="select-wrap"><select id="style" class="control" disabled><option>Natural</option></select><svg><use href="#icon-chevron"/></svg></div><div class="hint">Desactivado: el estilo lo marca la voz de referencia.</div></div><div class="splitline"></div><div class="section-title">POSPRODUCCIÓN</div><div class="field"><label for="loudness">Sonoridad objetivo</label><div class="select-wrap"><select id="loudness" class="control" onchange="state.loudness=this.value;store()"><option value="">Sin normalizar</option><option value="web">Web · −16 LUFS</option><option value="redes">Redes · −14 LUFS</option><option value="emision">Emisión · −23 LUFS</option></select><svg><use href="#icon-chevron"/></svg></div></div><div class="toggle-row">De-esser<button class="switch" id="sw-deesser" role="switch" aria-checked="false" aria-label="De-esser" onclick="toggleSwitch('deesser',this)"></button></div><div class="toggle-row">Limitador<button class="switch" id="sw-limiter" role="switch" aria-checked="false" aria-label="Limitador" onclick="toggleSwitch('limiter',this)"></button></div></div><div class="settings-footer"><svg><use href="#icon-cpu"/></svg><span id="engine-status">Motor: sin cargar</span></div></aside></div>
+</section>
+
+<section id="voices" class="page hidden"><div class="page-head"><div><h1>Mis voces</h1><p class="subtitle">Cada voz, con su origen y su consentimiento.</p></div><button class="btn primary" onclick="showPage('ingest')"><svg><use href="#icon-plus"/></svg>Nueva voz</button></div><div class="alert">Una voz solo se puede usar con licencia libre registrada o con el consentimiento de su titular. Se registran el documento, la fecha y una frase de un solo uso. Para registrar el permiso debes confirmar que lo has revisado y que autoriza estas muestras y su alcance. No se comparan hablantes automáticamente. Esto no verifica legalmente la identidad ni la firma. La responsabilidad de tener el permiso es tuya.</div><div class="other-grid" id="voice-cards"></div></section>
+
+<section id="conversion" class="page hidden"><div class="page-head"><div><h1>Voz a voz</h1><p class="subtitle">Tu audio, dicho con otra voz.</p></div></div><div class="alert">Cómo funciona: se transcribe tu audio y se vuelve a decir con la voz de destino. Se conserva lo que dices, no la entonación ni el ritmo del original. Revisa el texto antes de convertir.</div><div class="grid2"><div class="card content-card"><h2>1. Audio original</h2><p class="subtitle" style="margin-bottom:22px">Sube una grabación (WAV, MP3 u OGG, hasta 10 minutos).</p><div class="drop" id="drop" role="button" tabindex="0" onclick="document.querySelector('#audio-file').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg><use href="#icon-upload"/></svg><h3 id="audio-name">Arrastra tu audio aquí</h3><p>o haz clic para seleccionar un archivo</p><small>El archivo se queda en este ordenador</small></div><input hidden type="file" accept="audio/*,.wav,.mp3,.ogg" id="audio-file" onchange="loadVc(this.files[0])"><audio id="source-audio" class="hidden" controls style="width:100%;margin-top:14px"></audio><button class="btn" id="btn-transcribe" disabled style="width:100%;margin-top:14px" onclick="transcribeVc()">Transcribir</button><div id="vc-text-wrap" class="hidden"><div class="field" style="margin-top:18px"><label for="vc-text">Texto reconocido (puedes corregirlo)</label><textarea id="vc-text" class="text-input" style="min-height:140px" oninput="$('#btn-convert').disabled=!this.value.trim()"></textarea></div></div></div><div class="card content-card"><h2>2. Voz de destino</h2><div class="field" style="margin-top:24px"><label for="target-voice">Selecciona una voz</label><div class="select-wrap"><select class="control" id="target-voice"></select><svg><use href="#icon-chevron"/></svg></div><div class="hint">Solo aparecen las voces con licencia libre o consentimiento vigente. Usa el perfil y la posproducción elegidos en el estudio.</div></div><div class="field"><label for="pitch">Transposición de tono <span id="pitch-value">0 semitonos</span></label><input id="pitch" type="range" min="-12" max="12" value="0" disabled><div class="range-ends"><span>−12</span><span>+12</span></div></div><div class="toggle-row">Modo canto · preservar F0<button class="switch" role="switch" aria-checked="false" aria-label="Modo canto" disabled style="opacity:.45;cursor:not-allowed"></button></div><div class="hint">Tono y modo canto: desactivados. Exigen un motor de conversión directa (por ejemplo Seed-VC), que esta versión no incluye.</div><div class="splitline"></div><button class="btn primary" id="btn-convert" disabled style="width:100%" onclick="convertVc()">Convertir</button><div class="progress hidden" id="vc-progress"><span></span></div><p class="hint" id="vc-status"></p><div id="vc-result" class="hidden"><h3 style="margin:10px 0 6px">Original</h3><audio id="vc-a" controls style="width:100%"></audio><h3 style="margin:14px 0 6px">Convertido</h3><audio id="vc-b" controls style="width:100%"></audio><p class="hint">No están alineados palabra a palabra: el audio convertido se genera de nuevo a partir del texto.</p><a class="btn" id="vc-download" href="#" download>Descargar WAV</a></div></div></div></section>
+
+<section id="ingest" class="page hidden"><div class="page-head"><div><h1>Preparar voz</h1><p class="subtitle">De unas grabaciones sueltas a una referencia limpia, lista para clonar.</p></div></div>
+<div class="alert">Solo se preparan voces propias o con licencia libre registrada. Al crear la voz queda como borrador, y no se puede usar hasta registrar el consentimiento del titular.</div>
+<div class="grid2"><div class="card content-card"><h2>1. Muestras</h2><p class="subtitle" style="margin-bottom:22px">Sube o graba una o varias muestras de una sola persona. Con 20–30 s en total se clona mejor; con menos funciona, con peor parecido.</p>
+<div class="drop" id="ing-drop" role="button" tabindex="0" onclick="document.querySelector('#ing-file').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg><use href="#icon-upload"/></svg><h3>Arrastra tus muestras aquí</h3><p>o haz clic para seleccionar archivos</p><small>WAV, MP3 u OGG · el análisis se hace en este ordenador</small></div>
+<input hidden type="file" multiple accept="audio/*,.wav,.mp3,.ogg" id="ing-file" onchange="addClips(this.files);this.value=''">
+<button class="btn" id="ing-rec" style="width:100%;margin-top:12px" onclick="toggleIngestRecording()"><svg><use href="#icon-mic"/></svg><span>Grabar con el micrófono</span></button>
+<div id="ing-list" style="margin-top:18px"></div>
+<div class="hint" id="ing-total" style="margin-top:12px"></div></div>
+<div class="card content-card"><h2>2. Limpieza y transcripción</h2><p class="subtitle" style="margin-bottom:14px">Se comprueba el nivel, la saturación y el ruido de cada muestra. Al unirlas se igualan al mismo nivel.</p>
+<label class="check"><input type="checkbox" id="ing-trim" checked onchange="renderIngest()">Recortar los silencios del principio y del final</label>
+<button class="btn" id="btn-ing-transcribe" disabled style="width:100%;margin-top:16px" onclick="transcribeIngest()">Transcribir las muestras elegidas</button>
+<div class="progress hidden" id="ing-progress"><span></span></div><p class="hint" id="ing-status">La transcripción es opcional, pero algunos modelos mejoran con ella. Puedes corregir el texto en cada muestra.</p>
+<div class="splitline"></div>
+<h2 style="margin-top:6px">3. Guardar la voz</h2>
+<div class="field" style="margin-top:14px"><label for="new-name">Nombre de la voz</label><input class="text-input" id="new-name" maxlength="40" placeholder="Ej. Mi voz"></div>
+<div class="field"><label for="new-gender">Tipo de voz</label><div class="select-wrap"><select id="new-gender" class="control"><option value="f">Voz de mujer</option><option value="m">Voz de hombre</option></select><svg><use href="#icon-chevron"/></svg></div></div>
+<div class="field"><label for="new-source">Origen y licencia de las muestras</label><input class="text-input" id="new-source" maxlength="300" placeholder="Ej. Grabación propia / CC BY 4.0, autor y enlace"></div>
+<label class="check"><input type="checkbox" id="new-own">Soy el titular de la voz o tengo su autorización para prepararla.</label>
+<button class="btn primary" id="btn-create-voice" disabled style="width:100%;margin-top:18px" onclick="createVoice()">Crear voz (borrador)</button></div></div></section>
+
+<section id="projects" class="page hidden"><div class="page-head"><div><h1>Proyectos</h1><p class="subtitle">Tus ideas, listas para volver a sonar.</p></div><button class="btn primary" onclick="freshProject()"><svg><use href="#icon-plus"/></svg>Nuevo proyecto</button></div><div class="card content-card" id="project-list"></div></section>
+
+<section id="dictionary" class="page hidden"><div class="page-head"><div><h1>Pronunciación</h1><p class="subtitle">Nombres, marcas y palabras que merecen sonar bien.</p></div><button class="btn primary" onclick="newWord()"><svg><use href="#icon-plus"/></svg>Añadir palabra</button></div><div class="alert">Antes de generar, cada palabra de la lista se sustituye por cómo la escribes aquí (sin distinguir mayúsculas). Escribe la pronunciación tal como se lee, por ejemplo «Kyutai» → «Kiútai». Se guarda en este navegador.</div><div class="card content-card"><div class="dict-row" style="color:#a1a7b6;font-size:12px"><span>PALABRA</span><span>PRONUNCIACIÓN</span><span style="max-width:65px">ACCIÓN</span></div><div id="word-list"></div></div></section>
+
+<section id="history" class="page hidden"><div class="page-head"><div><h1>Historial</h1><p class="subtitle">Cada trabajo, con su resultado.</p></div><button class="btn" onclick="clearHistory()">Borrar historial</button></div><div class="card content-card" id="history-list"></div></section>
+
+<section id="settings" class="page hidden"><div class="page-head"><div><h1>Configuración</h1><p class="subtitle">Un estudio pensado para funcionar en tu equipo.</p></div></div><div class="card content-card" id="settings-card"></div></section>
+
+</div></main></div>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-back hidden" id="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+<script>
+// SPDX-License-Identifier: GPL-3.0-only
+// Interfaz local de vozclone. Todo el audio se genera en este ordenador, a través de /api.
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=id=>`<svg><use href="#icon-${id}"/></svg>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function api(path,opts){
+  let r;
+  try{r=await fetch(path,opts)}catch{throw new Error('No se puede conectar con el servidor local. ¿Sigue abierto «voz web»?')}
+  let data=null;try{data=await r.json()}catch{}
+  if(!r.ok){
+    const d=data&&data.detail;
+    throw new Error(typeof d==='string'?d:Array.isArray(d)?'Hay datos que no son válidos.':'Error '+r.status);
+  }
+  return data;
+}
+const postJSON=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+
+/* ---------- estado ---------- */
+const STORE='vozclone-v1';
+const initial={title:'Proyecto sin título',blocks:['Hola, esta es una prueba de referencia.'],
+  voice:'',gender:'f',quality:'fast',seed:1234,words:[],projects:[],projectId:null,loudness:'',deesser:false,limiter:true};
+let state;try{state={...initial,...JSON.parse(localStorage.getItem(STORE)||'null')}}catch{state=structuredClone(initial)}
+let voices=[],status=null,activeBlock=0,currentJob=null,lastFocus=null,ingest=[],vcClip=null,resultFile=null,vcBusy=false;
+
+function store(){try{localStorage.setItem(STORE,JSON.stringify(state));$('#saved-status').textContent='Guardado en este navegador'}catch{$('#saved-status').textContent='No se pudo guardar localmente'}}
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.add('hidden'),5200)}
+const fmt=(s)=>{s=Math.max(0,Math.round(s||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- navegación ---------- */
+const TITLES={studio:'Texto a voz',conversion:'Voz a voz',voices:'Mis voces',ingest:'Preparar voz',projects:'Proyectos',dictionary:'Pronunciación',history:'Historial',settings:'Configuración'};
+async function showPage(id){
+  if(id!=='studio')stopAudio();
+  $$('.page').forEach(e=>e.classList.toggle('hidden',e.id!==id));
+  $$('[data-page]').forEach(e=>e.classList.toggle('active',e.dataset.page===id));
+  $('#breadcrumb').textContent=TITLES[id];$('#sidebar').classList.remove('open');
+  if(id==='projects')renderProjects();
+  if(id==='dictionary')renderWords();
+  if(id==='ingest')renderIngest();
+  if(['voices','conversion','studio'].includes(id))await refreshVoices().catch(e=>toast(e.message));
+  if(id==='history')await renderHistory();
+  if(id==='settings')await renderSettings();
+}
+$$('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+/* ---------- ventanas ---------- */
+function openModal(html){lastFocus=document.activeElement;$('#modal').innerHTML=html;$('#modal-back').classList.remove('hidden');setTimeout(()=>$('#modal').querySelector('input,button')?.focus(),20)}
+function closeModal(){$('#modal-back').classList.add('hidden');lastFocus?.focus();stopRecording().catch(()=>{})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function help(){openModal(`<h2 id="modal-title">Cómo funciona</h2><p>Escribe el guion por bloques, elige una voz y genera el audio. Todo ocurre en este ordenador: ni el texto ni el audio salen de él.</p><p>Una voz solo se puede usar si tiene licencia libre registrada o el consentimiento de su titular. Para crear una voz propia, ve a «Preparar voz» y después registra el consentimiento en «Mis voces».</p><p>La primera generación tarda más porque descarga y carga el modelo. Si el equipo va justo de memoria, puedes liberarla en Configuración.</p><button class="btn primary" onclick="closeModal()">Entendido</button>`)}
+
+/* ---------- voces ---------- */
+async function refreshVoices(){
+  voices=await api('/api/voices');
+  $('#voice-count').textContent=voices.length;
+  renderVoiceSelect();
+  if(!$('#voices').classList.contains('hidden'))renderVoices();
+}
+const voiceById=id=>voices.find(v=>v.id===id);
+function renderVoiceSelect(){
+  const list=voices.filter(v=>v.gender===state.gender);
+  if(!list.some(v=>v.id===state.voice&&v.usable)){const first=list.find(v=>v.usable);state.voice=first?first.id:''}
+  $('#voice').innerHTML=list.map(v=>`<option value="${esc(v.id)}" ${v.usable?'':'disabled'}>${esc(v.name)}${v.usable?'':' · '+esc(v.state)}</option>`).join('')||'<option value="">Sin voces de este tipo</option>';
+  $('#voice').value=state.voice;
+  const v=voiceById(state.voice);
+  $('#voice-avatar').textContent=v?v.name[0]:'?';
+  $('#voice-hint').textContent=v?v.reason:'No hay ninguna voz utilizable de este tipo. Crea una en «Preparar voz».';
+  $('#g-f').classList.toggle('on',state.gender==='f');$('#g-m').classList.toggle('on',state.gender==='m');
+  const usable=voices.filter(x=>x.usable),target=$('#target-voice'),keep=target.value;
+  target.innerHTML=usable.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${x.gender==='m'?'hombre':'mujer'}</option>`).join('')||'<option value="">No hay voces utilizables</option>';
+  if(keep)target.value=keep;
+  renderBlocks();
+}
+function setGender(g){state.gender=g;store();renderVoiceSelect()}
+function selectVoice(id){state.voice=id;store();renderVoiceSelect()}
+
+function pill(v){const cls={libre:'ok',registrado:'ok',pendiente:'warn',caducado:'bad',revocado:'bad'}[v.state];return `<span class="pill pill-${cls}">${esc(v.state[0].toUpperCase()+v.state.slice(1))}</span>`}
+function renderVoices(){
+  $('#voice-cards').innerHTML=voices.map(v=>{
+    const c=v.consent;
+    const detail=v.builtin?`${esc(v.source)} · ${esc(v.license)}`:c?`Titular: ${esc(c.holder)} · hasta ${esc(c.expires)}`:`Origen: ${esc(v.source)}`;
+    const actions=[
+      v.usable?`<button class="btn" onclick="useVoice('${esc(v.id)}')">Usar en el estudio</button>`:'',
+      !v.builtin&&['pendiente','caducado'].includes(v.state)?`<button class="btn primary" onclick="openConsent('${esc(v.id)}')">Registrar consentimiento</button>`:'',
+      !v.builtin&&v.state==='registrado'?`<button class="btn" onclick="revokeVoice('${esc(v.id)}')">Revocar</button>`:'',
+      !v.builtin?`<button class="iconbutton" aria-label="Eliminar voz ${esc(v.name)}" onclick="deleteVoice('${esc(v.id)}')">${icon('trash')}</button>`:''].join('');
+    return `<div class="card voicecard"><div class="avatar">${esc(v.name[0])}</div><h3>${esc(v.name)}</h3><small>${v.gender==='m'?'Voz de hombre':'Voz de mujer'} · ${esc(v.language)}</small><p>${esc(v.note)}<br><span style="font-size:12px">${detail}</span></p>${pill(v)}<p style="font-size:12px;margin:10px 0">${esc(v.reason)}</p>${v.usable?`<audio controls preload="none" style="width:100%;margin-bottom:12px" src="/api/voices/${esc(v.id)}/reference"></audio>`:''}<div class="actions" style="flex-wrap:wrap">${actions}</div></div>`}).join('')||'<div class="empty">Todavía no hay voces.</div>';
+}
+function useVoice(id){const v=voiceById(id);state.gender=v.gender;state.voice=id;store();renderVoiceSelect();showPage('studio')}
+async function revokeVoice(id){if(!confirm('¿Revocar el consentimiento? La voz dejará de poder usarse.'))return;try{await postJSON(`/api/voices/${id}/revoke`,{});await refreshVoices();toast('Consentimiento revocado.')}catch(e){toast(e.message)}}
+async function deleteVoice(id){const v=voiceById(id);if(!confirm(`¿Eliminar «${v.name}»? Se borran su referencia y su registro de consentimiento.`))return;try{await api('/api/voices/'+id,{method:'DELETE'});await refreshVoices();toast('Voz eliminada.')}catch(e){toast(e.message)}}
+
+/* ---------- grabación con el micrófono ---------- */
+const rec={recorder:null,stream:null,chunks:[],active:false};
+async function startRecording(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error('Este navegador no permite grabar. Sube un archivo de audio.');
+  try{rec.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{throw new Error('No hay permiso para usar el micrófono.')}
+  rec.chunks=[];rec.recorder=new MediaRecorder(rec.stream);
+  rec.recorder.ondataavailable=e=>{if(e.data.size)rec.chunks.push(e.data)};
+  rec.recorder.start();rec.active=true;
+}
+async function stopRecording(){
+  if(!rec.active)return null;
+  rec.active=false;
+  const blob=await new Promise(res=>{rec.recorder.onstop=()=>res(new Blob(rec.chunks,{type:rec.recorder.mimeType}));rec.recorder.stop()});
+  rec.stream.getTracks().forEach(t=>t.stop());
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  try{const buf=await ctx.decodeAudioData(await blob.arrayBuffer());return new File([encodeWav(buf)],'grabacion.wav',{type:'audio/wav'})}finally{ctx.close()}
+}
+function encodeWav(buf){
+  const n=buf.length,ch=buf.numberOfChannels,mono=new Float32Array(n);
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)mono[i]+=d[i]/ch}
+  const out=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>out.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');out.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+  out.setUint32(24,buf.sampleRate,true);out.setUint32(28,buf.sampleRate*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,'data');out.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)out.setInt16(44+i*2,Math.max(-1,Math.min(1,mono[i]))*0x7fff,true);
+  return out.buffer;
+}
+
+/* ---------- consentimiento ---------- */
+let consentAudio=null,consentVoice=null;
+function openConsent(id){
+  const v=voiceById(id);consentAudio=null;consentVoice=id;
+  const next=new Date();next.setFullYear(next.getFullYear()+1);
+  openModal(`<h2 id="modal-title">Consentimiento de «${esc(v.name)}»</h2><p>Registra el permiso del titular de la voz: un documento firmado, el alcance y la fecha de caducidad, y una frase que el titular lee en voz alta. Se comprueba que la frase leída coincide con la pedida.</p>
+  <form onsubmit="submitConsent(event,'${esc(id)}')">
+  <div class="field"><label for="c-holder">Titular de la voz</label><input class="text-input" id="c-holder" required maxlength="80" placeholder="Nombre y apellidos"></div>
+  <div class="field"><label for="c-scope">Alcance del uso permitido</label><input class="text-input" id="c-scope" required maxlength="600" placeholder="Ej. Pruebas personales y demos del proyecto"></div>
+  <div class="field"><label for="c-expires">Caduca el</label><input class="text-input" id="c-expires" type="date" required value="${next.toISOString().slice(0,10)}" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}"></div>
+  <div class="field"><label for="c-doc">Documento de consentimiento firmado</label><input class="text-input" id="c-doc" type="file" required accept=".pdf,.png,.jpg,.jpeg,.txt"></div>
+  <div class="field"><label>Frase que debe leer el titular</label><div class="alert" id="c-phrase" style="margin:6px 0">Escribe el nombre del titular y pulsa «Generar frase».</div><button type="button" class="btn" onclick="genPhrase()">Generar frase</button></div>
+  <div class="field"><label>Grabación de la frase</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="c-rec" onclick="toggleConsentRec()">Grabar</button><input class="text-input" id="c-file" type="file" accept="audio/*" style="flex:1" onchange="consentAudio=this.files[0]||null;$('#c-status').textContent=consentAudio?'Archivo elegido: '+consentAudio.name:''"></div><div class="hint" id="c-status"></div></div>
+  <label class="check"><input type="checkbox" id="c-reviewed" required>He revisado el permiso y confirmo que estas muestras están autorizadas para el alcance indicado.</label>
+  <div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" id="c-submit">Comprobar y registrar</button></div></form>`);
+}
+async function genPhrase(){
+  const holder=$('#c-holder').value.trim();if(!holder){toast('Escribe primero el nombre del titular.');return}
+  try{const r=await api('/api/consent/phrase?holder='+encodeURIComponent(holder)+'&voice_id='+encodeURIComponent(consentVoice));$('#c-phrase').textContent=r.phrase;$('#c-phrase').dataset.phrase=r.phrase;$('#c-phrase').dataset.challenge=r.id}catch(e){toast(e.message)}
+}
+async function toggleConsentRec(){
+  const b=$('#c-rec');
+  try{
+    if(!rec.active){await startRecording();b.textContent='Parar';$('#c-status').textContent='Grabando… lee la frase en voz alta.'}
+    else{consentAudio=await stopRecording();b.textContent='Grabar de nuevo';$('#c-status').textContent='Grabación lista.'}
+  }catch(e){toast(e.message)}
+}
+async function submitConsent(e,id){
+  e.preventDefault();
+  const phrase=$('#c-phrase').dataset.phrase;
+  if(!phrase){toast('Genera la frase y léela.');return}
+  if(rec.active)consentAudio=await stopRecording();
+  if(!consentAudio){toast('Falta la grabación de la frase.');return}
+  const fd=new FormData();
+  fd.append('holder',$('#c-holder').value);fd.append('scope',$('#c-scope').value);fd.append('expires',$('#c-expires').value);
+  fd.append('manual_reviewed',String($('#c-reviewed').checked));fd.append('challenge_id',$('#c-phrase').dataset.challenge);fd.append('phrase',phrase);fd.append('document',$('#c-doc').files[0]);fd.append('phrase_audio',consentAudio);
+  $('#c-submit').disabled=true;$('#c-status').textContent='Comprobando la frase con Whisper… la primera vez tarda por la carga del modelo.';
+  try{
+    const r=await api(`/api/voices/${id}/consent`,{method:'POST',body:fd});
+    await refreshVoices();closeModal();
+    toast(r.voice.usable?'Consentimiento registrado. La voz ya se puede usar.':'No se ha registrado: '+r.voice.reason);
+  }catch(err){toast(err.message);$('#c-submit').disabled=false}
+}
+
+/* ---------- editor de guion ---------- */
+function renderBlocks(){
+  const v=voiceById(state.voice),name=v?v.name:'Sin voz';
+  $('#blocks').innerHTML=state.blocks.map((text,i)=>`<article class="block ${i===activeBlock?'focus':''}"><div class="block-top"><div class="voicechip"><span class="tinyavatar">${esc(name[0])}</span>${esc(name)}<span class="lang">ES</span></div><button class="iconbutton" style="padding:0" aria-label="Eliminar bloque ${i+1}" onclick="removeBlock(${i})">${icon('trash')}</button></div><textarea aria-label="Texto del bloque ${i+1}" onfocus="focusBlock(${i})" oninput="updateBlock(${i},this.value)">${esc(text)}</textarea><div class="block-bottom"><span>${String(i+1).padStart(2,'0')} <span style="margin:0 5px;color:#a1a7b6">/</span><span id="count-${i}">${text.length} caracteres</span></span></div></article>`).join('');
+  updateStats();
+}
+function focusBlock(i){activeBlock=i;$$('.block').forEach((e,n)=>e.classList.toggle('focus',n===i))}
+function updateBlock(i,text){state.blocks[i]=text;$('#count-'+i).textContent=text.length+' caracteres';store();updateStats()}
+function updateStats(){const chars=state.blocks.join('').length;$('#script-stats').textContent=`${state.blocks.length} ${state.blocks.length===1?'bloque':'bloques'} · ${chars} caracteres · ~ ${Math.max(1,Math.round(chars/14))} s de audio`}
+function addBlock(){if(!$('#full-editor').classList.contains('hidden'))setEditor(false);state.blocks.push('');activeBlock=state.blocks.length-1;renderBlocks();store();$$('.block textarea')[activeBlock].focus()}
+function removeBlock(i){if(state.blocks.length===1){toast('Mantén al menos un bloque en el guion.');return}state.blocks.splice(i,1);activeBlock=0;renderBlocks();store()}
+function setEditor(full){$('#blocks').classList.toggle('hidden',full);$('#full-editor').classList.toggle('hidden',!full);$('#blocks-tab').classList.toggle('selected',!full);$('#full-tab').classList.toggle('selected',full);if(full)$('#full-editor').value=state.blocks.join('\n\n');else renderBlocks()}
+function syncFull(){state.blocks=$('#full-editor').value.split(/\n\s*\n/);store();updateStats()}
+function insertMark(mark){
+  if(!$('#full-editor').classList.contains('hidden')){const t=$('#full-editor');t.setRangeText(mark,t.selectionStart,t.selectionEnd,'end');syncFull();t.focus();return}
+  const t=$$('.block textarea')[activeBlock];if(t){t.setRangeText(mark,t.selectionStart,t.selectionEnd,'end');updateBlock(activeBlock,t.value);t.focus()}
+}
+function setQuality(q){state.quality=q;$('#fast').classList.toggle('on',q==='fast');$('#quality').classList.toggle('on',q==='quality');store();scheduleEstimate()}
+function toggleSwitch(key,b){state[key]=!state[key];b.classList.toggle('on',state[key]);b.setAttribute('aria-checked',state[key]);store()}
+function newTake(){state.seed=Math.floor(Math.random()*1e6);$('#seed').value=state.seed;store();toast('Toma nueva: semilla '+state.seed)}
+
+/* ---------- trabajos ---------- */
+async function pollJob(id,onUpdate){
+  for(;;){
+    const job=await api('/api/jobs/'+id);
+    onUpdate&&onUpdate(job);
+    if(['terminado','error','cancelado','interrumpido'].includes(job.state))return job;
+    await sleep(400);
+  }
+}
+const postOptions=()=>({loudness:state.loudness||null,deesser:!!state.deesser,limiter:!!state.limiter});
+
+function setBusy(on){$('#generate').disabled=on;$('#cancel').classList.toggle('hidden',!on);$('#progress').classList.toggle('hidden',!on);if(on)$('#download').classList.add('hidden')}
+let estimateTimer=null;
+async function estimateJob(){try{const blocks=state.blocks.filter(b=>b.trim());if(!blocks.length||currentJob)return;const e=await postJSON('/api/jobs/estimate',{blocks,voice:state.voice||'preview',profile:state.quality,words:state.words});$('#job-detail').textContent=e.seconds?`Tiempo orientativo: ${e.range[0]}–${e.range[1]} s (${e.samples} trabajos medidos aquí).`:e.reason}catch{}}
+function scheduleEstimate(){clearTimeout(estimateTimer);estimateTimer=setTimeout(estimateJob,700)}
+$('#blocks').addEventListener('input',scheduleEstimate);
+function showProgress(j){
+  $('#job-label').textContent=`${j.state==='en cola'?'En cola':'Generando'} · ${Math.round(j.progress*100)} %`;
+  $('#job-detail').textContent=j.detail||'';$('#progress span').style.width=(j.progress*100)+'%';
+}
+async function generate(){
+  if(currentJob)return;
+  const blocks=state.blocks.filter(b=>b.trim());
+  if(!blocks.length){toast('Escribe un texto antes de generar.');return}
+  const v=voiceById(state.voice);
+  if(!v||!v.usable){toast('Elige una voz con licencia libre o consentimiento vigente.');return}
+  stopAudio();setBusy(true);$('#job-label').textContent='Enviando…';$('#job-detail').textContent='';
+  try{
+    const job=await postJSON('/api/jobs/tts',{blocks,voice:v.id,profile:state.quality,seed:Number(state.seed)||0,words:state.words,post:postOptions()});
+    currentJob=job.id;
+    const done=await pollJob(job.id,showProgress);
+    if(done.state==='terminado'){await showResult(done.result);$('#job-label').textContent='Audio generado';$('#job-detail').textContent=`${done.result.duration} s · ${done.result.lufs} LUFS · modelo ${done.result.model}`;toast('Audio generado.')}
+    else if(done.state==='cancelado'){$('#job-label').textContent='Generación cancelada';$('#job-detail').textContent='El guion y los ajustes siguen guardados.'}
+    else{$('#job-label').textContent='No se pudo generar';$('#job-detail').textContent=done.error;toast(done.error)}
+  }catch(e){$('#job-label').textContent='No se pudo generar';$('#job-detail').textContent=e.message;toast(e.message)}
+  finally{currentJob=null;setBusy(false)}
+}
+async function cancelJob(){if(currentJob){try{await postJSON(`/api/jobs/${currentJob}/cancel`,{});$('#job-label').textContent='Cancelando…'}catch(e){toast(e.message)}}}
+
+/* ---------- resultado y reproductor ---------- */
+const audioEl=()=>$('#result-audio');
+function flatWave(){const w=$('#wave');w.querySelectorAll('i').forEach(i=>i.remove());for(let i=0;i<165;i++){const b=document.createElement('i');b.style.height='3px';w.appendChild(b)}}
+async function drawWave(url){
+  const w=$('#wave');
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const buf=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());ctx.close();
+    const d=buf.getChannelData(0),n=165,step=Math.max(1,Math.floor(d.length/n));
+    w.querySelectorAll('i').forEach(i=>i.remove());
+    for(let i=0;i<n;i++){let m=0;for(let j=0;j<step;j++)m=Math.max(m,Math.abs(d[i*step+j]||0));const b=document.createElement('i');b.style.height=(3+Math.min(1,m)*52)+'px';w.appendChild(b)}
+  }catch{}
+}
+async function showResult(r){
+  resultFile=r.file;const url='/api/outputs/'+r.file,a=audioEl();
+  a.src=url;a.volume=Number($('#volume').value);
+  $('#result-chip').textContent='Generado';
+  $('#track-label').textContent=`${r.voice} · ${r.duration} s · ${r.lufs} LUFS`;
+  const dl=$('#download');dl.href=url;dl.download='vozclone-'+r.file;dl.classList.remove('hidden');
+  if(r.warnings&&r.warnings.length)toast(r.warnings.join(' '));
+  await drawWave(url);
+}
+function togglePlay(){const a=audioEl();if(!a.src){toast('Genera primero el audio.');return}a.paused?a.play():a.pause()}
+function restartAudio(){const a=audioEl();if(a.src){a.currentTime=0}}
+function stopAudio(){const a=audioEl();if(a&&a.src){a.pause();a.currentTime=0}}
+(function wirePlayer(){
+  const a=audioEl();
+  a.addEventListener('play',()=>$('#play').innerHTML=icon('pause'));
+  a.addEventListener('pause',()=>$('#play').innerHTML=icon('play'));
+  a.addEventListener('timeupdate',()=>{const p=a.duration?a.currentTime/a.duration:0;$('#playhead').style.left=Math.min(99,p*100)+'%';$('#time').innerHTML=`${fmt(a.currentTime)} <span style="color:#a1a7b6">/</span> ${fmt(a.duration)}`});
+  a.addEventListener('ended',()=>{$('#playhead').style.left='0%'});
+})();
+
+/* ---------- voz a voz ---------- */
+async function loadVc(f){
+  if(!f)return;
+  $('#btn-transcribe').disabled=true;$('#vc-status').textContent='Cargando el audio…';
+  try{
+    if(vcClip)api('/api/clips/'+vcClip.id,{method:'DELETE'}).catch(()=>{});
+    const fd=new FormData();fd.append('file',f);
+    vcClip=await api('/api/clips',{method:'POST',body:fd});
+    if(vcClip.localUrl)URL.revokeObjectURL(vcClip.localUrl);
+    vcClip.localUrl=URL.createObjectURL(f);
+    $('#source-audio').src=vcClip.localUrl;$('#source-audio').classList.remove('hidden');
+    $('#audio-name').textContent=`${f.name} · ${vcClip.duration} s`;
+    $('#btn-transcribe').disabled=false;$('#vc-text-wrap').classList.add('hidden');$('#vc-text').value='';$('#btn-convert').disabled=true;$('#vc-result').classList.add('hidden');
+    $('#vc-status').textContent='';
+  }catch(e){vcClip=null;$('#vc-status').textContent=e.message;toast(e.message)}
+}
+async function transcribeVc(){
+  if(!vcClip||vcBusy)return;vcBusy=true;$('#btn-transcribe').disabled=true;
+  const bar=$('#vc-progress');bar.classList.remove('hidden');
+  try{
+    const job=await postJSON('/api/jobs/transcribe',{clip_ids:[vcClip.id]});
+    const done=await pollJob(job.id,j=>{$('#vc-status').textContent=j.state==='en cola'?'En cola…':'Transcribiendo… la primera vez tarda por la carga del modelo.';bar.querySelector('span').style.width=(j.progress*100)+'%'});
+    if(done.state!=='terminado')throw new Error(done.error||'La transcripción no terminó.');
+    $('#vc-text').value=done.result.texts[vcClip.id]||'';$('#vc-text-wrap').classList.remove('hidden');
+    $('#btn-convert').disabled=!$('#vc-text').value.trim();$('#vc-status').textContent='Revisa el texto y pulsa «Convertir».';
+  }catch(e){$('#vc-status').textContent=e.message;toast(e.message)}
+  finally{vcBusy=false;$('#btn-transcribe').disabled=false;bar.classList.add('hidden')}
+}
+async function convertVc(){
+  if(vcBusy)return;
+  const voice=$('#target-voice').value;if(!voice){toast('No hay ninguna voz utilizable. Revisa «Mis voces».');return}
+  const text=$('#vc-text').value.trim();if(!text){toast('El texto está vacío.');return}
+  vcBusy=true;$('#btn-convert').disabled=true;const bar=$('#vc-progress');bar.classList.remove('hidden');$('#vc-result').classList.add('hidden');
+  try{
+    const job=await postJSON('/api/jobs/tts',{blocks:[text],voice,profile:state.quality,seed:Number(state.seed)||0,words:state.words,post:postOptions()});
+    const done=await pollJob(job.id,j=>{$('#vc-status').textContent=(j.state==='en cola'?'En cola…':'Generando… ')+(j.detail||'');bar.querySelector('span').style.width=(j.progress*100)+'%'});
+    if(done.state==='cancelado'){$('#vc-status').textContent='Cancelado.';return}
+    if(done.state!=='terminado')throw new Error(done.error||'La conversión falló.');
+    const url='/api/outputs/'+done.result.file;
+    $('#vc-a').src=vcClip.localUrl;$('#vc-b').src=url;$('#vc-download').href=url;$('#vc-download').download='vozclone-'+done.result.file;
+    $('#vc-result').classList.remove('hidden');$('#vc-status').textContent=`Listo · ${done.result.duration} s · ${done.result.lufs} LUFS`;
+    if(done.result.warnings.length)toast(done.result.warnings.join(' '));
+  }catch(e){$('#vc-status').textContent=e.message;toast(e.message)}
+  finally{vcBusy=false;$('#btn-convert').disabled=!$('#vc-text').value.trim();bar.classList.add('hidden')}
+}
+$('#drop').addEventListener('dragover',e=>{e.preventDefault();$('#drop').style.borderColor='var(--purple)'});
+$('#drop').addEventListener('dragleave',()=>$('#drop').style.borderColor='');
+$('#drop').addEventListener('drop',e=>{e.preventDefault();$('#drop').style.borderColor='';loadVc(e.dataTransfer.files[0])});
+
+/* ---------- preparar voz ---------- */
+const GAP=0.3,MAX_REF=29,REC_REF=20;
+async function addClips(files){
+  for(const f of files){
+    const fd=new FormData();fd.append('file',f);
+    try{const r=await api('/api/clips',{method:'POST',body:fd});ingest.push({...r,include:true,text:'',name:f.name||r.name})}
+    catch(e){toast(`${f.name}: ${e.message}`)}
+  }
+  renderIngest();
+}
+function selectedSeconds(){const trim=$('#ing-trim').checked;let total=0,n=0;ingest.forEach(c=>{if(c.include){total+=(trim?c.trimmed_duration:c.duration)+(n?GAP:0);n++}});return total}
+function renderIngest(){
+  const trim=$('#ing-trim').checked;
+  $('#ing-list').innerHTML=ingest.map((c,i)=>{
+    const warn=[c.clipped?'saturada':'',c.peak_db<-30?'muy baja':'',c.snr_db<25?'ruido alto':''].filter(Boolean);
+    return `<div class="list-row" style="flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center"><input type="checkbox" ${c.include?'checked':''} onchange="ingest[${i}].include=this.checked;renderIngest()" aria-label="Usar ${esc(c.name)}"><div style="flex:1;min-width:0"><b style="overflow-wrap:anywhere">${esc(c.name)}</b><small style="display:block">${c.duration} s${trim?` (${c.trimmed_duration} s sin silencios)`:''} · pico ${c.peak_db} dBFS · SNR ~${c.snr_db} dB${warn.length?' · <span style="color:#e0a35a">'+warn.join(', ')+'</span>':''}</small></div><button class="iconbutton" aria-label="Subir" onclick="moveClip(${i},-1)">▲</button><button class="iconbutton" aria-label="Bajar" onclick="moveClip(${i},1)">▼</button><button class="iconbutton" aria-label="Quitar" onclick="dropClip(${i})">${icon('trash')}</button></div><textarea class="text-input" rows="2" placeholder="Transcripción (opcional)" oninput="ingest[${i}].text=this.value">${esc(c.text)}</textarea></div>`}).join('');
+  const total=selectedSeconds(),n=ingest.filter(c=>c.include).length;
+  $('#ing-total').textContent=!n?'Sin muestras elegidas.':`Referencia total: ${total.toFixed(1)} s.`+(total<REC_REF?' Es corta: funciona, pero con menos parecido.':total>MAX_REF?' Pasa de 29 s: se recortará el audio restante.':' Buena duración.');
+  $('#btn-ing-transcribe').disabled=!n;updateCreate();
+}
+function moveClip(i,d){const j=i+d;if(j<0||j>=ingest.length)return;[ingest[i],ingest[j]]=[ingest[j],ingest[i]];renderIngest()}
+function dropClip(i){api('/api/clips/'+ingest[i].id,{method:'DELETE'}).catch(()=>{});ingest.splice(i,1);renderIngest()}
+async function transcribeIngest(){
+  const ids=ingest.filter(c=>c.include).map(c=>c.id);if(!ids.length)return;
+  const bar=$('#ing-progress');bar.classList.remove('hidden');$('#btn-ing-transcribe').disabled=true;
+  try{
+    const job=await postJSON('/api/jobs/transcribe',{clip_ids:ids});
+    const done=await pollJob(job.id,j=>{$('#ing-status').textContent=j.state==='en cola'?'En cola…':(j.detail||'Transcribiendo…');bar.querySelector('span').style.width=(j.progress*100)+'%'});
+    if(done.state!=='terminado')throw new Error(done.error||'La transcripción no terminó.');
+    ingest.forEach(c=>{if(done.result.texts[c.id]!==undefined)c.text=done.result.texts[c.id]});
+    $('#ing-status').textContent='Transcripción lista. Corrige lo que haga falta.';renderIngest();
+  }catch(e){$('#ing-status').textContent=e.message;toast(e.message)}
+  finally{bar.classList.add('hidden');$('#btn-ing-transcribe').disabled=!ingest.some(c=>c.include)}
+}
+async function toggleIngestRecording(){
+  const b=$('#ing-rec span');
+  try{
+    if(!rec.active){await startRecording();b.textContent='Parar y añadir la grabación'}
+    else{const f=await stopRecording();b.textContent='Grabar con el micrófono';await addClips([f])}
+  }catch(e){toast(e.message);b.textContent='Grabar con el micrófono'}
+}
+function updateCreate(){$('#btn-create-voice').disabled=!(ingest.some(c=>c.include)&&$('#new-name').value.trim()&&$('#new-source').value.trim().length>=3&&$('#new-own').checked)}
+['new-name','new-source'].forEach(id=>$('#'+id).addEventListener('input',updateCreate));$('#new-own').addEventListener('change',updateCreate);
+async function createVoice(){
+  const chosen=ingest.filter(c=>c.include);
+  $('#btn-create-voice').disabled=true;
+  try{
+    const r=await postJSON('/api/voices',{name:$('#new-name').value,gender:$('#new-gender').value,source:$('#new-source').value,
+      transcript:chosen.map(c=>c.text.trim()).filter(Boolean).join(' '),clips:chosen.map(c=>({id:c.id,trim:$('#ing-trim').checked}))});
+    ingest.forEach(c=>api('/api/clips/'+c.id,{method:'DELETE'}).catch(()=>{}));ingest=[];
+    $('#new-name').value='';$('#new-source').value='';$('#new-own').checked=false;
+    await showPage('voices');
+    if(r.warnings.length)toast(r.warnings.join(' '));else toast(`Voz creada (${r.seconds} s). Registra ahora el consentimiento.`);
+    openConsent(r.voice.id);
+  }catch(e){toast(e.message);updateCreate()}
+}
+$('#ing-drop').addEventListener('dragover',e=>e.preventDefault());
+$('#ing-drop').addEventListener('drop',e=>{e.preventDefault();addClips(e.dataTransfer.files)});
+
+/* ---------- proyectos ---------- */
+function saveProject(){
+  state.title=$('#project-title').textContent.trim()||'Sin título';
+  const entry={id:state.projectId||Date.now(),title:state.title,blocks:[...state.blocks],voice:state.voice,gender:state.gender,quality:state.quality,seed:state.seed,loudness:state.loudness,deesser:state.deesser,limiter:state.limiter,date:new Date().toISOString()};
+  const i=state.projects.findIndex(p=>p.id===entry.id);if(i<0)state.projects.unshift(entry);else state.projects[i]=entry;
+  state.projectId=entry.id;store();toast('Proyecto guardado en este navegador.');
+}
+function freshProject(){if(currentJob){toast('Espera a que termine la generación.');return}state.projectId=null;state.title='Proyecto sin título';state.blocks=[''];$('#project-title').textContent=state.title;renderBlocks();store();showPage('studio')}
+function renderProjects(){
+  $('#project-list').innerHTML=state.projects.length?state.projects.map(p=>`<div class="list-row"><div><b>${esc(p.title)}</b><small style="display:block">${p.blocks.length} bloques · ${esc(voiceById(p.voice)?.name||'voz no disponible')} · ${new Date(p.date).toLocaleDateString(dateLocale())}</small></div><div class="actions"><button class="btn" onclick="loadProject(${p.id})">Abrir</button><button class="iconbutton" aria-label="Eliminar ${esc(p.title)}" onclick="deleteProject(${p.id})">${icon('trash')}</button></div></div>`).join(''):'<div class="empty">Aún no has guardado ningún proyecto.</div>';
+}
+function deleteProject(id){state.projects=state.projects.filter(p=>p.id!==id);if(state.projectId===id)state.projectId=null;store();renderProjects()}
+function loadProject(id){
+  if(currentJob){toast('Espera a que termine la generación.');return}
+  const p=state.projects.find(p=>p.id===id);if(!p)return;
+  Object.assign(state,{title:p.title,projectId:p.id,blocks:[...p.blocks],voice:p.voice,gender:p.gender||state.gender,quality:p.quality||'quality',seed:p.seed??1234,loudness:p.loudness||'',deesser:!!p.deesser,limiter:p.limiter!==false});
+  $('#project-title').textContent=state.title;applyOptions();renderVoiceSelect();store();showPage('studio');
+}
+// Aquí solo se descarga el JSON del proyecto. Todo el audio sale por export_audio, en el servidor.
+function exportProject(){
+  state.title=$('#project-title').textContent.trim()||'Sin título';
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'vozclone-project',version:1,title:state.title,blocks:state.blocks,quality:state.quality,seed:state.seed,loudness:state.loudness,deesser:state.deesser,limiter:state.limiter},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='proyecto-vozclone.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast('Proyecto exportado en JSON. El audio se descarga con «Descargar WAV».');
+}
+
+/* ---------- pronunciación ---------- */
+function newWord(){openModal(`<h2 id="modal-title">Añadir pronunciación</h2><p>Guarda cómo quieres que se lea una palabra.</p><form onsubmit="addWord(event)"><div class="field"><label for="word">Palabra original</label><input class="text-input" id="word" required maxlength="80"></div><div class="field"><label for="pronunciation">Se pronuncia como…</label><input class="text-input" id="pronunciation" required maxlength="120"></div><div class="actions"><button type="button" class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary">Guardar</button></div></form>`)}
+function addWord(e){e.preventDefault();state.words.push([$('#word').value.trim(),$('#pronunciation').value.trim()]);store();renderWords();closeModal()}
+function renderWords(){$('#word-list').innerHTML=state.words.map((w,i)=>`<div class="dict-row"><span>${esc(w[0])}</span><span style="color:#edb866">${esc(w[1])}</span><button class="iconbutton" aria-label="Eliminar pronunciación ${esc(w[0])}" onclick="state.words.splice(${i},1);store();renderWords()">${icon('trash')}</button></div>`).join('')||'<p class="empty">Añade tu primera palabra.</p>'}
+
+/* ---------- historial y configuración ---------- */
+async function renderHistory(){
+  try{
+    const items=await api('/api/history');
+    $('#history-list').innerHTML=items.length?items.map(h=>{
+      const ok=h.state==='terminado'&&h.result&&h.result.file,url=ok?'/api/outputs/'+h.result.file:'';
+      return `<div class="list-row" style="align-items:center"><div style="flex:1;min-width:0"><b>${esc(h.label)}</b><small style="display:block">${new Date(h.created*1000).toLocaleString(dateLocale())} · ${esc(h.kind)}${ok?` · ${h.result.duration} s`:''}${h.error?' · '+esc(h.error):''}</small>${ok?`<audio controls preload="none" src="${url}" style="width:100%;margin-top:8px"></audio>`:''}</div><div class="actions"><span class="chip">${esc(h.state)}</span>${h.resumable?`<button class="btn" onclick="resumeJob('${h.id}')">Reanudar</button>`:''}${ok?`<a class="btn" href="${url}" download>Descargar</a>`:''}</div></div>`}).join(''):'<div class="empty">Aquí aparecerán los trabajos que hagas.</div>';
+  }catch(e){$('#history-list').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+async function resumeJob(id){try{const j=await postJSON(`/api/jobs/${id}/resume`,{});await pollJob(j.id,()=>{});await renderHistory()}catch(e){toast(e.message)}}
+async function clearHistory(){if(!confirm('¿Borrar el historial? Los audios generados se quedan en la carpeta de salidas.'))return;try{await api('/api/history',{method:'DELETE'});renderHistory()}catch(e){toast(e.message)}}
+async function refreshStatus(){
+  status=await api('/api/status');
+  const h=status.hardware,l=status.loaded;
+  $('#hw-text').textContent=`${h.cpu} · ${h.cores} núcleos · ${h.ram_gb} GB de RAM`;
+  $('#engine-status').textContent='Motor: '+(l.tts||l.stt?[l.tts?'síntesis ('+l.tts+')':'',l.stt?'transcripción':''].filter(Boolean).join(' y ')+' en memoria':'sin cargar (se carga al generar)');
+  return status;
+}
+async function renderSettings(){
+  const card=$('#settings-card');
+  try{
+    const s=await refreshStatus(),h=s.hardware,l=s.loaded,row=(a,b)=>`<div class="list-row"><span>${a}</span><span style="text-align:right">${b}</span></div>`;
+    card.innerHTML=`<h2>Este ordenador</h2>${row('Procesador',esc(h.cpu))}${row('Núcleos',h.cores)}${row('Memoria (RAM)',h.ram_gb+' GB'+(h.ram_gb<12?' · se mantiene un solo modelo en memoria':''))}
+    <h2 style="margin-top:28px">Modelos</h2>${s.models.map(m=>row(`${esc(m.name)} <small>(${esc(m.use)})</small>`,m.downloaded?'Descargado':'Se descargará al usarlo')).join('')}
+    ${row('En memoria ahora',(l.tts||l.stt)?[l.tts?'síntesis ('+esc(l.tts)+')':'',l.stt?'transcripción':''].filter(Boolean).join(' y '):'Ninguno')}
+    <div style="margin-top:14px"><button class="btn" onclick="unloadEngines()">Liberar memoria</button></div>
+    <h2 style="margin-top:28px">Almacenamiento</h2>${row('Audios generados',esc(s.outputs))}${row('Voces y consentimientos',esc(s.voices))}${row('Guiones, proyectos y diccionario','En este navegador')}
+    <h2 style="margin-top:28px">Producto</h2>${row('Versión',esc(s.version))}${row('Exportación de audio','WAV mono, 48 kHz, 24 bits (única salida de audio)')}${row('Entrenamiento · niveles 1 y 2','Requiere GPU · No disponible')}${row('Catalán','Previsto para la fase 2')}
+    <div class="alert">La interfaz solo escucha en 127.0.0.1: no es accesible desde otros equipos de la red.</div>`;
+  }catch(e){card.innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+}
+async function unloadEngines(){try{await api('/api/engines/unload',{method:'POST'});toast('Modelos descargados de la memoria.');renderSettings()}catch(e){toast(e.message)}}
+
+/* ---------- arranque ---------- */
+function applyOptions(){
+  $('#seed').value=state.seed;$('#loudness').value=state.loudness||'';
+  [['deesser','#sw-deesser'],['limiter','#sw-limiter']].forEach(([k,sel])=>{$(sel).classList.toggle('on',!!state[k]);$(sel).setAttribute('aria-checked',!!state[k])});
+  setQuality(state.quality||'quality');
+}
+$('#project-title').textContent=state.title;
+$('#project-title').addEventListener('input',()=>{state.title=$('#project-title').textContent.trim();store()});
+flatWave();applyOptions();renderBlocks();renderIngest();
+Promise.all([refreshStatus(),refreshVoices()]).catch(e=>toast(e.message));
+scheduleEstimate();
+setInterval(()=>{if(!document.hidden)refreshStatus().catch(()=>{})},15000);
+window.addEventListener('beforeunload',()=>{if(vcClip&&vcClip.localUrl)URL.revokeObjectURL(vcClip.localUrl)});
+</script></body></html>

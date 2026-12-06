@@ -1,0 +1,32 @@
+# Voces, datasets, pesos y salidas: nunca al repositorio
+voice_base/
+voices/
+datasets/
+models/
+checkpoints/
+salidas/
+es_pr_female/
+line_index*.tsv
+*.zip
+*.wav
+*.mp3
+!voces_ejemplo/
+!voces_ejemplo/*.mp3
+*.flac
+*.ogg
+*.m4a
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.bin
+# Secretos
+.env
+*.token
+# Entorno
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

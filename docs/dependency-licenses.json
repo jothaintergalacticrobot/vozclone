@@ -1,0 +1,885 @@
+{
+  "generated_at": "2026-12-06T11:10:10.124203+00:00",
+  "platform": "Darwin",
+  "architecture": "arm64",
+  "packages": [
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "annotated_doc-0.0.7.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "annotated_types-0.8.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "anyio-4.16.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "av",
+      "version": "19.0.2",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "av-19.0.2.dist-info/licenses/AUTHORS.py",
+        "av-19.0.2.dist-info/licenses/AUTHORS.rst",
+        "av-19.0.2.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "expression": null,
+      "legacy_license": [
+        "MPL-2.0"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "license_files": [
+        "certifi-2026.11.20.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "expression": "MIT-0",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "cffi-2.1.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [],
+      "license_files": [
+        "charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "click-8.5.1.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "ctranslate2",
+      "version": "4.9.2",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [],
+      "license_files": []
+    },
+    {
+      "name": "einops",
+      "version": "0.8.2",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "einops-0.8.2.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "fastapi",
+      "version": "0.165.2",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "fastapi-0.165.2.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "faster-whisper",
+      "version": "1.2.1",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "faster_whisper-1.2.1.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "filelock",
+      "version": "4.3.3",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "filelock-4.3.3.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "flatbuffers",
+      "version": "25.12.19",
+      "expression": null,
+      "legacy_license": [
+        "Apache 2.0"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": []
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "fsspec-2026.9.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.0",
+      "expression": "Apache-2.0",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "hf_xet-1.8.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "httpcore-1.0.9.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "httpcore2-2.18.0.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "httpx-0.29.0.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "httpx2-2.18.0.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "2.6.0",
+      "expression": null,
+      "legacy_license": [
+        "Apache-2.0"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "huggingface_hub-2.6.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "3.21",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "idna-3.21.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "iniconfig-2.3.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "jinja2-3.1.6.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
+        "markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it"
+      ]
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "markupsafe-3.0.4.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "mdurl-0.1.2.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "expression": null,
+      "legacy_license": [
+        "BSD"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "mpmath-1.3.0.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "networkx-3.7.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "numpy-2.5.5.dist-info/licenses/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/highway/LICENSE",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/_core/src/umath/svml/LICENSE",
+        "numpy-2.5.5.dist-info/licenses/numpy/fft/pocketfft/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+        "numpy-2.5.5.dist-info/licenses/numpy/ma/LICENSE",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/distributions/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/mt19937/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/pcg64/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+        "numpy-2.5.5.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+        "numpy/_core/include/numpy/random/LICENSE.txt",
+        "numpy/ma/LICENSE",
+        "numpy/random/LICENSE.md"
+      ]
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.32.0",
+      "expression": null,
+      "legacy_license": [
+        "MIT License"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "onnxruntime/LICENSE"
+      ]
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.1",
+      "expression": "Apache-2.0",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "opentelemetry_api-1.46.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "expression": "Apache-2.0 OR BSD-2-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "packaging-26.4.dist-info/licenses/LICENSE",
+        "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+        "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+        "packaging/licenses/__init__.py",
+        "packaging/licenses/_spdx.py"
+      ]
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "pluggy-1.7.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "pocket-tts",
+      "version": "4.0.1",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pocket_tts-4.0.1.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "expression": null,
+      "legacy_license": [
+        "3-Clause BSD License"
+      ],
+      "classifiers": [],
+      "license_files": [
+        "protobuf-7.36.2.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pycparser-3.12.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pydantic-2.14.4.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "expression": "BSD-2-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pygments-2.21.0.dist-info/licenses/AUTHORS",
+        "pygments-2.21.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "pytest-9.2.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "expression": "Apache-2.0",
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "python_multipart-0.0.34.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "pyyaml-6.0.4.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "expression": null,
+      "legacy_license": [
+        "Apache-2.0"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "requests-2.34.2.dist-info/licenses/LICENSE",
+        "requests-2.34.2.dist-info/licenses/NOTICE"
+      ]
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "expression": null,
+      "legacy_license": [
+        "MIT"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "license_files": [
+        "rich-15.0.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.6",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "ruff-0.17.6.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": [
+        "safetensors-0.8.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "expression": null,
+      "legacy_license": [
+        "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.",
+        " All rights reserved.",
+        ""
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "scipy-1.18.1.dist-info/LICENSE.txt",
+        "scipy/_lib/_uarray/LICENSE",
+        "scipy/fft/_duccfft/LICENSE.md",
+        "scipy/integrate/LICENSE_DOP",
+        "scipy/spatial/qhull_src/COPYING_QHULL.txt"
+      ]
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3",
+      "expression": "Apache-2.0",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": []
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "setuptools-84.2.1.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+        "setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+        "setuptools/_vendor/importlib_metadata-8.7.1.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/jaraco.text-4.0.0.dist-info/LICENSE",
+        "setuptools/_vendor/jaraco_context-6.1.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/jaraco_functools-4.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/more_itertools-10.8.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.APACHE",
+        "setuptools/_vendor/packaging-26.3.dist-info/licenses/LICENSE.BSD",
+        "setuptools/_vendor/packaging/licenses/__init__.py",
+        "setuptools/_vendor/packaging/licenses/_spdx.py",
+        "setuptools/_vendor/platformdirs-4.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/tomli-2.4.0.dist-info/licenses/LICENSE",
+        "setuptools/_vendor/wheel-0.46.3.dist-info/licenses/LICENSE.txt",
+        "setuptools/_vendor/zipp-3.23.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "expression": null,
+      "legacy_license": [
+        "ISC License"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: ISC License (ISCL)"
+      ],
+      "license_files": [
+        "shellingham-1.5.4.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "soundfile",
+      "version": "0.14.0",
+      "expression": null,
+      "legacy_license": [
+        "BSD 3-Clause License"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "_soundfile_data/COPYING",
+        "licensing/license_notes.md",
+        "soundfile-0.14.0.dist-info/LICENSE"
+      ]
+    },
+    {
+      "name": "soxr",
+      "version": "1.2.0",
+      "expression": "LGPL-2.1-or-later",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "soxr-1.2.0.dist-info/licenses/COPYING.LGPL",
+        "soxr-1.2.0.dist-info/licenses/LICENSE-PFFFT.txt",
+        "soxr-1.2.0.dist-info/licenses/LICENSE-libsoxr.txt",
+        "soxr-1.2.0.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "starlette-1.10.0.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "expression": null,
+      "legacy_license": [
+        "BSD"
+      ],
+      "classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "license_files": [
+        "sympy-1.14.0.dist-info/licenses/AUTHORS",
+        "sympy-1.14.0.dist-info/licenses/LICENSE",
+        "sympy/parsing/latex/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.23.3",
+      "expression": null,
+      "legacy_license": [],
+      "classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "license_files": []
+    },
+    {
+      "name": "torch",
+      "version": "2.15.0",
+      "expression": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "torch-2.15.0.dist-info/licenses/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/FP16/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/FXdiv/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/NNPACK/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/NVTX/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/VulkanMemoryAllocator/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/XNNPACK/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/aiter/3rdparty/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/aiter/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/concurrentqueue/moodycamel/LICENSE.md",
+        "torch-2.15.0.dist-info/licenses/third_party/cpp-httplib/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/cpuinfo/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/cpuinfo/deps/clog/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/cudnn_frontend/LICENSE-MIT.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/cudnn_frontend/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/cudnn_frontend/python/cudnn/moe_ep/_megamoe_backend/cutedsl_src/LICENSE.Apache-2.0",
+        "torch-2.15.0.dist-info/licenses/third_party/cutlass/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/external/asmjit/LICENSE.md",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/external/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/external/cpuinfo/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/external/cpuinfo/deps/clog/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/fbgemm/external/cutlass/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/csrc/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/csrc/cutlass/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/flash_attn/cute/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/third_party/aiter/3rdparty/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/flash-attention/third_party/aiter/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/flatbuffers/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/fmt/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/gemmlowp/gemmlowp/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/gloo/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/gloo/gloo/transport/uv/LICENSE.uvw",
+        "torch-2.15.0.dist-info/licenses/third_party/ideep/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/ideep/mkl-dnn/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/ideep/mkl-dnn/third_party/ittnotify/LICENSE.BSD",
+        "torch-2.15.0.dist-info/licenses/third_party/ideep/mkl-dnn/third_party/opencl/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/kineto/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/kineto/libkineto/third_party/dynolog_headers/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/llvm-openmp/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/mimalloc/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/miniz-3.0.2/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/mslk/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/mslk/external/composable_kernel/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/mslk/external/cutlass/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/mslk/mslk/attention/flash_attn/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/nlohmann/LICENSE.MIT",
+        "torch-2.15.0.dist-info/licenses/third_party/onnx/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/perfetto/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/pocketfft/LICENSE.md",
+        "torch-2.15.0.dist-info/licenses/third_party/protobuf/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/psimd/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/pthreadpool/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/pybind11/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/sleef/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/tensorpipe/LICENSE.txt",
+        "torch-2.15.0.dist-info/licenses/third_party/tensorpipe/third_party/libnop/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/tensorpipe/third_party/libuv/LICENSE",
+        "torch-2.15.0.dist-info/licenses/third_party/tensorpipe/third_party/libuv/LICENSE-extra",
+        "torch/_vendor/packaging/LICENSE",
+        "torch/_vendor/packaging/LICENSE.APACHE",
+        "torch/_vendor/packaging/LICENSE.BSD",
+        "torch/_vendor/quack/LICENSE"
+      ]
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "expression": null,
+      "legacy_license": [
+        "MPL-2.0 AND MIT"
+      ],
+      "classifiers": [],
+      "license_files": [
+        "tqdm-4.70.1.dist-info/licenses/LICENCE"
+      ]
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "truststore-0.10.5.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "typer",
+      "version": "0.29.3",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "typer-0.29.3.dist-info/licenses/LICENSE",
+        "typer/_click/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "expression": "PSF-2.0",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "expression": "MIT",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "urllib3-2.8.0.dist-info/licenses/LICENSE.txt"
+      ]
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.55.0",
+      "expression": "BSD-3-Clause",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "uvicorn-0.55.0.dist-info/licenses/LICENSE.md"
+      ]
+    },
+    {
+      "name": "vozclone",
+      "version": "0.1.0",
+      "expression": "GPL-3.0-only",
+      "legacy_license": [],
+      "classifiers": [],
+      "license_files": [
+        "vozclone-0.1.0.dist-info/licenses/LICENSE"
+      ]
+    }
+  ],
+  "native": [
+    {
+      "library": "libavcodec.63.1.102.dylib",
+      "license_reported": "LGPL version 3 or later",
+      "configuration": "--disable-static --enable-shared --libdir=/tmp/vendor/lib --prefix=/tmp/vendor --disable-programs --disable-doc --disable-libxml2 --disable-lzma --disable-libtheora --disable-libfreetype --disable-libfontconfig --disable-libbluray --disable-libopenjpeg --disable-mediafoundation --enable-version3 --disable-alsa --disable-gnutls --enable-libdav1d --enable-libmp3lame --enable-libopus --enable-libsvtav1 --enable-libvmaf --enable-libvpx --enable-libwebp --disable-libxcb --enable-zlib --enable-libx265 --enable-libx264 --enable-videotoolbox --enable-audiotoolbox --extra-ldflags='-Wl,-ld_classic' --disable-encoder='avui,dca,mlp,opus,s302m,sonic,sonic_ls,truehd' --disable-decoder=sonic --disable-libjack --disable-indev=jack --disable-filter=gfxcapture"
+    }
+  ],
+  "scope": "Installed metadata and native library reports; not a legal compatibility certification."
+}

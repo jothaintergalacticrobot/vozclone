@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: CPU checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          enable-cache: true
+      - name: Install (Unix)
+        if: runner.os != 'Windows'
+        run: sh install.sh
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: install.bat
+      - run: uv run --locked ruff check src tests scripts
+      - run: uv run --locked pytest -q
+        env:
+          HF_HUB_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+      - run: uv run --locked voz --help
+      - run: uv run --locked python scripts/license_inventory.py --output dependency-licenses.json
