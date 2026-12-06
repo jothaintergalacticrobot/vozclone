@@ -144,3 +144,18 @@ def test_engine_reads_digits_but_still_rejects_what_it_cannot_read():
     assert heard == "tinc tres gats."
     with pytest.raises(ValueError, match="números con letras"):
         engine.synthesize("el 1r premi", seed=1)
+
+
+@pytest.mark.parametrize("text, spoken", [
+    ("1 hora", "una hora"), ("2 hores", "dues hores"), ("1 dia", "un dia"), ("2 dies", "dos dies"),
+    ("21 vegades", "vint-i-una vegades"), ("200 persones", "dues-centes persones"),
+    ("122 hores", "cent vint-i-dues hores"), ("1 problema", "un problema"), ("1 mà", "una mà"),
+    ("3 nits", "tres nits"), ("1 euro", "un euro"), ("2.000 dones", "dues mil dones"),
+    ("2 grans cases", "dues grans cases"), ("2 altres hores", "dues altres hores"), ("1 gran dia", "un gran dia"),
+    ("5.000.000 persones", "cinc milions de persones"), ("1.000.000 euros", "un milió d'euros"),
+    ("2.500.000 persones", "dos milions cinc-centes mil persones"), ("el 1", "el un"),
+])
+def test_numbers_agree_in_gender_with_the_noun(text, spoken):
+    from vozclone.text_ca import normalize_numbers
+
+    assert normalize_numbers(text) == spoken
