@@ -29,10 +29,10 @@ The interface is dark, local and available in three languages (`ES | EN | CA` in
 ![Studio in Catalan: built-in voice «Català · veu 50», script with numbers, generated waveform](docs/img/studio-ca.png)
 
 - **Built-in voice.** *Català · veu 50* comes from [Matxa-TTS v2](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes) (BSC, central Catalan; model GPL-3.0, trained on FestCat CC BY-SA 3.0 and OpenSLR 69 CC BY-SA 4.0). It is registered in the voice library with its free licence, so it needs no consent record. Pick *Català* in the *Language* selector and the voice list switches to it.
-- **It does not clone voices.** Matxa has 80 fixed voices; this one was chosen by listening to several. Cloning stays Spanish-only: a Catalan voice-conversion test (kNN-VC) sounded like a foreigner speaking Catalan, so it was not adopted.
+- **It does not clone voices.** Matxa has 80 fixed voices; this one was chosen by listening to several.
 - **Numbers are read aloud**, with Catalan grammar: *1 hora → «una hora»*, *2 cases → «dues cases»*, thousands, decimals, `%` and `€`, and *de/d'* after *milió*. Gender agreement is a heuristic (word ending plus exception lists). Times are read as two plain numbers (`10:30` → «deu trenta»), not as a clock time; ordinals (`1r`) and mixed forms (`5G`) are not handled and the tool stops with a clear message, so write those out in words.
 - **Voice to voice into Catalan:** the input audio is transcribed with Whisper in Catalan and said again with the built-in voice. Review the text before converting.
-- **Catalan interface.** The translation is written to sound natural, not word for word. Choosing a Catalan voice and the Catalan interface are independent.
+- **Note:** Catalan works with a built-in voice and also in voice to voice; for now it does not clone voices yet.
 - **Command line:** `uv run --locked voz tts --texto "Bon dia, són les 9 del matí." --voz catala-50 --salida salidas/bondia.wav` (the engine is selected by the voice). Measured on an Apple M1 (16 GB, not the 8 GB target): real-time factor about 0.2 and 0.5 GB of peak RAM.
 
 | My voices in Catalan |
@@ -125,10 +125,10 @@ La interfaz es oscura, local y está en tres idiomas (`ES | EN | CA` en la barra
 ![Estudio en catalán: voz incluida «Català · veu 50», guion con números, forma de onda generada](docs/img/studio-ca.png)
 
 - **Voz incluida.** *Català · veu 50* procede de [Matxa-TTS v2](https://huggingface.co/BSC-LT/matxa-tts-v2-ca-central-graphemes) (BSC, catalán central; modelo GPL-3.0, entrenado con FestCat CC BY-SA 3.0 y OpenSLR 69 CC BY-SA 4.0). Está registrada en la biblioteca con su licencia libre, así que no necesita registro de consentimiento. Elige *Català* en el selector *Lengua* y la lista de voces cambia a ella.
-- **No clona voces.** Matxa tiene 80 voces fijas; esta se eligió escuchando varias. La clonación sigue siendo solo en español: una prueba de conversión de voz en catalán (kNN-VC) sonaba como un extranjero hablando catalán, así que no se adoptó.
+- **No clona voces.** Matxa tiene 80 voces fijas; esta se eligió escuchando varias.
 - **Lee los números en voz alta**, con la gramática catalana: *1 hora → «una hora»*, *2 cases → «dues cases»*, millares, decimales, `%` y `€`, y *de/d'* tras *milió*. La concordancia de género es una heurística (terminación de la palabra más listas de excepciones). Las horas se leen como dos números sueltos (`10:30` → «deu trenta»), no como una hora de reloj; los ordinales (`1r`) y las formas mixtas (`5G`) no se tratan y la herramienta se detiene con un mensaje claro, así que escríbelos con letras.
 - **Voz a voz hacia catalán:** el audio de entrada se transcribe con Whisper en catalán y se vuelve a decir con la voz incluida. Revisa el texto antes de convertir.
-- **Interfaz en catalán.** La traducción está escrita para sonar natural, no palabra por palabra. Elegir una voz catalana y elegir la interfaz en catalán son cosas independientes.
+- **Apunte:** El catalán funciona con una voz incluida y también en voz a voz; de momento aún no clona voces.
 - **Línea de órdenes:** `uv run --locked voz tts --texto "Bon dia, són les 9 del matí." --voz catala-50 --salida salidas/bondia.wav` (el motor lo elige la voz). Medido en un Apple M1 (16 GB, no el objetivo de 8 GB): factor de tiempo real de unos 0,2 y 0,5 GB de RAM de pico.
 
 | Mis voces en catalán |
