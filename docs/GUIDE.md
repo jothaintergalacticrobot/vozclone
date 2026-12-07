@@ -6,7 +6,7 @@
 
 1. Install and log in to Hugging Face as described in the [README](../README.md#install).
 2. Start with `./run.sh` (or `run.bat`). The browser opens on `http://127.0.0.1:8765`.
-3. Pick the interface language with **ES | EN** in the top bar. The choice is remembered in your browser.
+3. Pick the interface language with **ES | EN | CA** in the top bar. The choice is remembered in your browser.
 
 ## 2. Text to speech
 
@@ -68,7 +68,7 @@ Add `--sobrescribir` to replace an existing file, `--semilla N` to choose the ta
 
 1. Instala y entra en Hugging Face como se explica en el [README](../README.md#instalación).
 2. Arranca con `./run.sh` (o `run.bat`). El navegador se abre en `http://127.0.0.1:8765`.
-3. Elige el idioma de la interfaz con **ES | EN** en la barra superior. Tu elección se recuerda en el navegador.
+3. Elige el idioma de la interfaz con **ES | EN | CA** en la barra superior. Tu elección se recuerda en el navegador.
 
 ## 2. Texto a voz
 
