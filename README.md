@@ -99,6 +99,8 @@ Code: GPL-3.0-only ([LICENSE](LICENSE)). Models, datasets and dependencies, with
 # vozclone — Español
 
 > **Proyecto sin ánimo de lucro, hecho solo para aprender sobre el tema. Aún en desarrollo, pero en principio es una beta funcional.** vozclone es un proyecto personal de aprendizaje. No tiene fin comercial, no ofrece garantías y no es un producto terminado.
+>
+> **Idioma:** Español · [English above](#vozclone)
 
 Clonación de voz local que funciona en un ordenador corriente **sin GPU** (primero CPU, con 8 GB de RAM como objetivo). Hace texto a voz y voz a voz (transcribir y volver a sintetizar), con una interfaz web local en **español, inglés y catalán** (selector `ES | EN | CA` en la barra superior). Todo se genera en tu ordenador; no se sube nada a ningún sitio. Licencia: GPL-3.0-only.
 
